@@ -28,7 +28,33 @@ foreach (var n in Fibonacci().Take(15))
 }
 Console.WriteLine();
 
+Console.WriteLine("\n=== ストリーミングと並べ替え ===");
+foreach (int n in GetNumbers()
+    .Where(n => n >= 2)
+    .Select(n => n * 10))
+{
+    Console.WriteLine($"{n} を受信");
+}
+
+Console.WriteLine("\n並べ替えを追加:");
+foreach (int n in GetNumbers()
+    .Where(n => n >= 2)
+    .OrderByDescending(n => n)
+    .Select(n => n * 10))
+{
+    Console.WriteLine($"{n} を受信");
+}
+
 Console.WriteLine("\n=== 例の終了 ===");
+
+static IEnumerable<int> GetNumbers()
+{
+    for (int n = 1; n <= 3; n++)
+    {
+        Console.WriteLine($"{n} を生成");
+        yield return n;
+    }
+}
 
 // --------------------------------------------------------------
 // イテレーターメソッド
@@ -38,7 +64,9 @@ static IEnumerable<long> Fibonacci()
 {
     long current = 1, next = 1;
 
-    while (true) // 意図的に無限シーケンスを生成している。列挙範囲の制限は呼び出し側が行う
+    // 意図的に無限シーケンスを生成している。
+    // 列挙範囲の制限は呼び出し側が行う
+    while (true)
     {
         yield return current;
         (current, next) = (next, current + next);

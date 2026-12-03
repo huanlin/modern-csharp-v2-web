@@ -7,7 +7,8 @@ namespace BenchmarkAllocation;
 public class AllocationBenchmarks
 {
     private const int Size = 128;
-    private static readonly int[] Source = Enumerable.Range(1, Size).ToArray();
+    private static readonly int[] Source =
+        Enumerable.Range(1, Size).ToArray();
 
     [Benchmark(Baseline = true)]
     public int HeapAllocation()

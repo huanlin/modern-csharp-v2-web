@@ -28,7 +28,33 @@ foreach (var n in Fibonacci().Take(15))
 }
 Console.WriteLine();
 
+Console.WriteLine("\n=== Streaming and sorting ===");
+foreach (int n in GetNumbers()
+    .Where(n => n >= 2)
+    .Select(n => n * 10))
+{
+    Console.WriteLine($"Received {n}");
+}
+
+Console.WriteLine("\nAdd sorting:");
+foreach (int n in GetNumbers()
+    .Where(n => n >= 2)
+    .OrderByDescending(n => n)
+    .Select(n => n * 10))
+{
+    Console.WriteLine($"Received {n}");
+}
+
 Console.WriteLine("\n=== Example End ===");
+
+static IEnumerable<int> GetNumbers()
+{
+    for (int n = 1; n <= 3; n++)
+    {
+        Console.WriteLine($"Generating {n}");
+        yield return n;
+    }
+}
 
 // --------------------------------------------------------------
 // Iterator Method

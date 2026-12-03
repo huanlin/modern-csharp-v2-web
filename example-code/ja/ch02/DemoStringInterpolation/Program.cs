@@ -24,7 +24,8 @@ Console.WriteLine($"  16進数: {255:X4}");            // 16進数
 var playerName = "Jordan";
 var score = 95;
 Console.WriteLine("\n桁揃えの例:");
-Console.WriteLine($"|{playerName,-10}|{score,5}|");  // 左寄せ / 右寄せ
+Console.WriteLine(
+    $"|{playerName,-10}|{score,5}|");  // 左寄せ / 右寄せ
 
 // 定数文字列補間（C# 10+）
 const string Greeting = "こんにちは";

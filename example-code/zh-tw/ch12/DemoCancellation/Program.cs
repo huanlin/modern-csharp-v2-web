@@ -13,7 +13,8 @@ try
     // 傳遞 Token
     await DoWorkAsync(cts.Token);
 }
-catch (OperationCanceledException)
+catch (OperationCanceledException ex)
+    when (cts.IsCancellationRequested && ex.CancellationToken == cts.Token)
 {
     Console.WriteLine("\n[捕獲例外] 作業已取消 (OperationCanceledException)");
 }

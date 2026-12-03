@@ -13,11 +13,11 @@ Console.WriteLine($"{points[0].X}, {points[0].Y}"); // "15, 25"
 // さらに紛らわしい例
 IList<MutablePoint> list =
     new List<MutablePoint> { new MutablePoint { X = 10, Y = 20 } };
-list[0].Move(5, 5);  // IList<T> 経由ではコピーが変更される
+list[0].Move(5, 5);  // IList<T> 経由では一時的なコピーが変更され、その変更は失われる
 
 Console.WriteLine($"{list[0].X}, {list[0].Y}"); // "10, 20"
 
-// ✗ 推奨しない: mutable struct
+// ✘ 推奨しない: 可変の構造体
 public struct MutablePoint
 {
     public int X;

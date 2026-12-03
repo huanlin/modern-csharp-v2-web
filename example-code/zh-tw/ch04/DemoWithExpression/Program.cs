@@ -1,4 +1,4 @@
-// 示範 with 表達式：非破壞性修改
+// 示範 with 運算式：非破壞性修改
 
 Console.WriteLine("=== with 表達式基本用法 ===");
 var alice = new Person("Alice", 30);

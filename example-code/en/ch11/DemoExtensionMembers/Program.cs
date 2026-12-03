@@ -13,7 +13,7 @@ string text = "hello";
 Console.WriteLine($"text = \"{text}\"");
 Console.WriteLine($"text.IsEmpty = {text.IsEmpty}");
 
-string? empty = "";
+string empty = "";
 Console.WriteLine($"empty = \"\"");
 Console.WriteLine($"empty.IsEmpty = {empty.IsEmpty}");
 
@@ -40,8 +40,8 @@ Console.WriteLine($"IsWeekend = {saturday.IsWeekend}");
 Console.WriteLine("\n3. Extension Methods (New Syntax)");
 Console.WriteLine(new string('-', 40));
 
-string reversed = "Hello".Reverse();
-Console.WriteLine($"\"Hello\".Reverse() = \"{reversed}\"");
+string reversed = "Hello".ReverseAscii();
+Console.WriteLine($"\"Hello\".ReverseAscii() = \"{reversed}\"");
 
 string sortable = DateTime.Now.ToSortableDateTimeString();
 Console.WriteLine($"DateTime.Now.ToSortableDateTimeString() = \"{sortable}\"");
@@ -58,6 +58,13 @@ Console.WriteLine($"numbers.IsEmpty = {numbers.IsEmpty}");
 var emptyList = new List<int>();
 Console.WriteLine($"emptyList.IsEmpty = {emptyList.IsEmpty}");
 
+var leap = new DateTime(2024, 2, 15, 12, 0, 0, DateTimeKind.Utc);
+if (leap.LastDayOfMonth.Day != 29 || leap.FirstDayOfMonth.Day != 1 ||
+    leap.LastDayOfMonth.Kind != DateTimeKind.Utc ||
+    new DateTime(2025, 2, 1).LastDayOfMonth.Day != 28 ||
+    DateTime.MaxValue.LastDayOfMonth != new DateTime(9999, 12, 31))
+    throw new InvalidOperationException("Unexpected month boundary.");
+
 Console.WriteLine("\n=== Example End ===");
 
 // ============================================================
@@ -68,13 +75,15 @@ public static class StringExtensions
 {
     extension(string s)
     {
-        // Extension Property (Avoid conflict with string.IsNullOrEmpty method, renamed to IsEmpty)
-        public bool IsEmpty => string.IsNullOrEmpty(s);
+        // Extension Property (Use IsEmpty to distinguish this property from string.IsNullOrEmpty)
+        public bool IsEmpty => s.Length == 0;
 
         // Extension Method
-        public string Reverse()
+        public string ReverseAscii()
         {
-            if (string.IsNullOrEmpty(s)) return s;
+            ArgumentNullException.ThrowIfNull(s);
+            if (s.Any(c => c > 127))
+                throw new ArgumentException("ASCII characters only", nameof(s));
             var chars = s.ToCharArray();
             Array.Reverse(chars);
             return new string(chars);
@@ -90,10 +99,12 @@ public static class DateTimeExtensions
         public bool IsWeekend => dt.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday;
 
         // Extension Property: Gets the first day of the month
-        public DateTime FirstDayOfMonth => new DateTime(dt.Year, dt.Month, 1);
+        public DateTime FirstDayOfMonth => new DateTime(dt.Year, dt.Month, 1, 0, 0, 0, dt.Kind);
 
-        // Extension Property: Gets the last day of the month (Note: must call via dt.FirstDayOfMonth)
-        public DateTime LastDayOfMonth => dt.FirstDayOfMonth.AddMonths(1).AddDays(-1);
+        // Last day of the month
+        public DateTime LastDayOfMonth => new DateTime(
+            dt.Year, dt.Month, DateTime.DaysInMonth(dt.Year, dt.Month),
+            0, 0, 0, dt.Kind);
 
         // Extension Method: Formats as a sortable date-time string
         public string ToSortableDateTimeString() => dt.ToString("s");

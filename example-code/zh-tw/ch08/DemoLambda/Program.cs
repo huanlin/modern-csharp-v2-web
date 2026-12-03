@@ -1,4 +1,4 @@
-// 示範 Lambda 表達式的各種寫法
+// 示範 Lambda 運算式的各種寫法
 
 Console.WriteLine("=== Lambda 表達式範例 ===\n");
 

@@ -1,6 +1,12 @@
 // 示範不可變集合（Immutable Collections）
 using System.Collections.Immutable;
 
+Console.WriteLine("=== 唯讀介面與底層可變集合 ===");
+List<int> mutable = [1, 2, 3];
+IReadOnlyList<int> readOnlyView = mutable;
+mutable.Add(4);
+Console.WriteLine($"唯讀介面仍看到新增元素：{readOnlyView.Count}"); // 4
+
 Console.WriteLine("=== ImmutableList 基本用法 ===");
 var list1 = ImmutableList.Create(1, 2, 3);
 var list2 = list1.Add(4);
@@ -17,6 +23,10 @@ for (int i = 1; i <= 5; i++)
 }
 var list3 = builder.ToImmutable();
 Console.WriteLine($"list3: {string.Join(", ", list3)}");
+builder.Add(60);
+if (readOnlyView.Count != 4 || list1.Count != 3 || list2.Count != 4 ||
+    list3.Count != 5 || builder.Count != 6)
+    throw new InvalidOperationException("集合版本的行為不符預期。");
 
 Console.WriteLine();
 Console.WriteLine("=== ImmutableArray vs ImmutableList ===");

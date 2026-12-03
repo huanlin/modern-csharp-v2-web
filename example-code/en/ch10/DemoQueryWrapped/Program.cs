@@ -1,29 +1,17 @@
-﻿// Demo: Wrapped Queries
+﻿// Compare query composition with the same projection and filter
+string[] names = [" Tom ", " Al ", "Harry", " Mary ", "Jay"];
 
-Console.WriteLine("=== Wrapped Queries Example ===\n");
-
-string[] names = ["Tom", "Dick", "Harry", "Mary", "Jay"];
-
-// Wrapped form (using internal query result as input for external query)
 var wrappedQuery = from n1 in
-                   (
-                       from n2 in names
-                       select n2.Replace("a", "").Replace("e", "")
-                                .Replace("i", "").Replace("o", "").Replace("u", "")
-                   )
-                   where n1.Length > 2
-                   orderby n1
-                   select n1;
+            (from n2 in names select n2.Trim())
+            where n1.Length > 2
+            orderby n1
+            select n1;
 
-Console.WriteLine($"Wrapped query result: {string.Join(", ", wrappedQuery)}");
-
-// Equivalent fluent syntax
 var fluentQuery = names
-    .Select(n => n.Replace("a", "").Replace("e", "")
-                  .Replace("i", "").Replace("o", "").Replace("u", ""))
+    .Select(n => n.Trim())
     .Where(n => n.Length > 2)
     .OrderBy(n => n);
 
-Console.WriteLine($"Fluent syntax result: {string.Join(", ", fluentQuery)}");
-
-Console.WriteLine("\n=== Example End ===");
+if (!wrappedQuery.SequenceEqual(fluentQuery))
+    throw new InvalidOperationException("Query results differ.");
+Console.WriteLine(string.Join(", ", wrappedQuery));

@@ -1,5 +1,11 @@
 // デモ: 生文字列リテラル（C# 11+）
 
+var legacyJson = @"{
+    ""name"": ""Michael"",
+    ""age"": 50,
+    ""path"": ""C:\\Windows\\System32""
+}";
+
 var json = """
     {
         "name": "Michael",
@@ -7,6 +13,11 @@ var json = """
         "path": "C:\\Windows\\System32"
     }
     """;
+Console.WriteLine(
+    $"2 つの文字列の内容は同じ: {legacyJson == json}");
+if (legacyJson != json)
+    throw new InvalidOperationException(
+        "2 つの JSON 文字列の内容が一致しません。");
 Console.WriteLine("生文字列リテラル（JSON）:");
 Console.WriteLine(json);
 

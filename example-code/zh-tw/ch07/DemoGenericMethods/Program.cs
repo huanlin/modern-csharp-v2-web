@@ -26,7 +26,7 @@ demo.Method1(42);
 demo.Method2("hello");
 demo.Method3("shadowed T");
 
-Console.WriteLine("\n4. 泛型擴充方法");
+Console.WriteLine("\n4. 泛型擴充方法（第 11 章延伸閱讀）");
 Console.WriteLine(new string('-', 40));
 
 var numbers = new List<int> { 1, 2, 3 };

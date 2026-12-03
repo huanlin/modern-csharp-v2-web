@@ -1,19 +1,20 @@
-﻿// Demo: Continuous Query using the 'into' keyword
+﻿// Compare query composition with the same projection and filter
+string[] names = [" Tom ", " Al ", "Harry", " Mary ", "Jay"];
 
-Console.WriteLine("=== 'into' Keyword Example ===\n");
+var query1 = from n in names
+             select n.Trim();
+query1 = from n in query1
+         where n.Length > 2
+         orderby n
+         select n;
 
-string[] names = ["Tom", "Dick", "Harry", "Mary", "Jay"];
+var query2 = from n in names
+             select n.Trim()
+             into trimmed
+             where trimmed.Length > 2
+             orderby trimmed
+             select trimmed;
 
-// Filter length after removing vowels
-var result = from n in names
-             select n.Replace("a", "").Replace("e", "")
-                     .Replace("i", "").Replace("o", "").Replace("u", "")
-             into noVowel
-             where noVowel.Length > 2
-             orderby noVowel
-             select noVowel;
-
-Console.WriteLine($"Source: {string.Join(", ", names)}");
-Console.WriteLine($"Length > 2 after removing vowels: {string.Join(", ", result)}");
-
-Console.WriteLine("\n=== Example End ===");
+if (!query1.SequenceEqual(query2))
+    throw new InvalidOperationException("Query results differ.");
+Console.WriteLine(string.Join(", ", query2));

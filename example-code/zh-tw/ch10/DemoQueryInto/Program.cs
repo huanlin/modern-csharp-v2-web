@@ -1,19 +1,20 @@
-﻿// 示範使用 into 關鍵字延續查詢
+﻿// 比較相同投影及篩選的查詢組合方式
+string[] names = [" Tom ", " Al ", "Harry", " Mary ", "Jay"];
 
-Console.WriteLine("=== 使用 into 關鍵字範例 ===\n");
+var query1 = from n in names
+             select n.Trim();
+query1 = from n in query1
+         where n.Length > 2
+         orderby n
+         select n;
 
-string[] names = ["Tom", "Dick", "Harry", "Mary", "Jay"];
+var query2 = from n in names
+             select n.Trim()
+             into trimmed
+             where trimmed.Length > 2
+             orderby trimmed
+             select trimmed;
 
-// 移除母音後篩選長度
-var result = from n in names
-             select n.Replace("a", "").Replace("e", "")
-                     .Replace("i", "").Replace("o", "").Replace("u", "")
-             into noVowel
-             where noVowel.Length > 2
-             orderby noVowel
-             select noVowel;
-
-Console.WriteLine($"來源：{string.Join(", ", names)}");
-Console.WriteLine($"移除母音後長度 > 2：{string.Join(", ", result)}");
-
-Console.WriteLine("\n=== 範例結束 ===");
+if (!query1.SequenceEqual(query2))
+    throw new InvalidOperationException("查詢結果不一致。");
+Console.WriteLine(string.Join(", ", query2));

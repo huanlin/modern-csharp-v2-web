@@ -19,8 +19,8 @@ int i2 = (int)intList[1]!;
 
 Console.WriteLine($"取出元素：{i1}, {i2}");
 
-// 問題：錯誤的轉型在編譯時不會報錯
-// DateTime dt = (DateTime)intList[1];  // 編譯 OK，執行時會 InvalidCastException！
+// 問題：錯誤的轉型在編譯時不會產生錯誤
+// DateTime dt = (DateTime)intList[1];  // 編譯 OK，執行時會拋出 InvalidCastException！
 
 Console.WriteLine("問題：每次存取都要手動轉型，且錯誤轉型編譯器不會警告");
 

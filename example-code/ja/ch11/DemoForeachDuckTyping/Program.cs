@@ -8,7 +8,8 @@ foreach (var i in 3)
 }
 
 Console.WriteLine("\n説明:");
-Console.WriteLine("foreach は GetEnumerator という名前のメンバーを探します。");
+Console.WriteLine(
+    "foreach は GetEnumerator という名前のメンバーを探します。");
 Console.WriteLine("列挙子がパターンを満たしていれば、IEnumerable の実装は必須ではありません。");
 
 public static class IntExtensions

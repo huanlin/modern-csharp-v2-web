@@ -9,11 +9,12 @@ public record UserDto(string DisplayName, bool IsAdult);
 public static class FluentExtensions
 {
     /// <summary>
-    /// 執行一個副作用（如 log），然後回傳原物件繼續鏈接。
+    /// 執行一個副作用（如 log），然後回傳原物件繼續串接。
     /// 名稱來自 Ruby，意思是「輕輕點一下」。
     /// </summary>
     public static T Tap<T>(this T obj, Action<T> action)
     {
+        ArgumentNullException.ThrowIfNull(action);
         action(obj);
         return obj;
     }
@@ -23,6 +24,7 @@ public static class FluentExtensions
     /// </summary>
     public static TResult Map<TSource, TResult>(this TSource obj, Func<TSource, TResult> selector)
     {
+        ArgumentNullException.ThrowIfNull(selector);
         return selector(obj);
     }
 
@@ -44,7 +46,7 @@ public class Program
     {
         Console.WriteLine("=== Fluent API 設計示範 ===\n");
 
-        // 情境 1：基本的 Tap 和 Map 鏈接
+        // 情境 1：基本的 Tap 和 Map 串接
         Console.WriteLine("情境 1：建立使用者並轉換為 DTO");
         var userDto = new User("Alice", 30)
             .Tap(u => Console.WriteLine($"  → 建立使用者：{u.Name}, 年齡 {u.Age}"))

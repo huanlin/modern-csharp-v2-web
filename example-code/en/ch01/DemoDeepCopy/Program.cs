@@ -57,7 +57,7 @@ class TeamWithCopyConstructor
     // Copy constructor
     public TeamWithCopyConstructor(TeamWithCopyConstructor original)
     {
-        // string is immutable, copying the reference does not lead to shared mutable state
+        // string is immutable, so copying its reference does not lead to shared mutable state
         Name = original.Name;
 
         // Create a new List to avoid sharing the same Members collection

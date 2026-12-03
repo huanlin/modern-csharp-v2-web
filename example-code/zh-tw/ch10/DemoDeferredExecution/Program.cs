@@ -28,7 +28,33 @@ foreach (var n in Fibonacci().Take(15))
 }
 Console.WriteLine();
 
+Console.WriteLine("\n=== 串流與排序 ===");
+foreach (int n in GetNumbers()
+    .Where(n => n >= 2)
+    .Select(n => n * 10))
+{
+    Console.WriteLine($"收到 {n}");
+}
+
+Console.WriteLine("\n加入排序：");
+foreach (int n in GetNumbers()
+    .Where(n => n >= 2)
+    .OrderByDescending(n => n)
+    .Select(n => n * 10))
+{
+    Console.WriteLine($"收到 {n}");
+}
+
 Console.WriteLine("\n=== 範例結束 ===");
+
+static IEnumerable<int> GetNumbers()
+{
+    for (int n = 1; n <= 3; n++)
+    {
+        Console.WriteLine($"產生 {n}");
+        yield return n;
+    }
+}
 
 // --------------------------------------------------------------
 // 迭代器方法

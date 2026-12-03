@@ -6,11 +6,12 @@ int age = -5;
 
 try
 {
-    age.ThrowIfNegative();
+    age.ValidateAge();
 }
 catch (ArgumentOutOfRangeException ex)
 {
     Console.WriteLine(ex.Message);
+    if (ex.ParamName != "age") throw;
 }
 
 Console.WriteLine("\n說明：");
@@ -19,13 +20,13 @@ Console.WriteLine("編譯器會自動把原始運算式字串填入例外的參�
 
 public static class GuardExtensions
 {
-    public static void ThrowIfNegative(
+    public static void ValidateAge(
         this int value,
         [CallerArgumentExpression(nameof(value))] string? paramName = null)
     {
-        if (value < 0)
+        if (value is < 0 or > 120)
         {
-            throw new ArgumentOutOfRangeException(paramName, "參數不可為負值");
+            throw new ArgumentOutOfRangeException(paramName, "年齡須介於 0 到 120");
         }
     }
 }

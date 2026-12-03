@@ -1,104 +1,53 @@
-// Demo: Local Functions
-
-Console.WriteLine("=== Local Functions ===\n");
-
-// --------------------------------------------------------------
-// 1. Basic Local Function
-// --------------------------------------------------------------
-Console.WriteLine("1. Basic Local Function");
-Console.WriteLine(new string('-', 40));
-
-Demo();
-
-// --------------------------------------------------------------
-// 2. Local Function Accessing Outer Variables (Closure)
-// --------------------------------------------------------------
-Console.WriteLine("\n2. Local Function Accessing Outer Variables");
-Console.WriteLine(new string('-', 40));
-
-DemoWithClosure();
-
-// --------------------------------------------------------------
-// 3. Recursive Local Function
-// --------------------------------------------------------------
-Console.WriteLine("\n3. Recursive Local Function");
-Console.WriteLine(new string('-', 40));
-
-DemoRecursive();
-
-// --------------------------------------------------------------
-// 4. Iterator Local Function
-// --------------------------------------------------------------
-Console.WriteLine("\n4. Iterator Local Function");
-Console.WriteLine(new string('-', 40));
-
-foreach (var num in GetEvenNumbers(1, 10))
+// Observe iterator validation timing
+int[] numbers = [1, 2, 3, 4];
+var delayed = numbers.GetEvenNumbersDeferred(4, 1);
+Console.WriteLine("Query created");
+bool delayedRejected = false;
+try
 {
-    Console.Write($"{num} ");
+    foreach (int n in delayed)
+        Console.WriteLine(n);
 }
-Console.WriteLine();
-
-Console.WriteLine("\n=== Example End ===");
-
-// ============================================================
-// Demo Methods
-// ============================================================
-
-void Demo()
+catch (ArgumentException)
 {
-    Console.WriteLine(Add(1, 1));   // 2
-    Console.WriteLine(Add(3, 4));   // 7
-    Console.WriteLine(Add(9, 9));   // 18
-
-    int Add(int m, int n)
-    {
-        return m + n;
-    }
+    delayedRejected = true;
+    Console.WriteLine("Invalid range rejected during enumeration");
 }
+bool immediateRejected = false;
+try { _ = numbers.GetEvenNumbers(4, 1); }
+catch (ArgumentException) { immediateRejected = true; }
+if (!delayedRejected || !immediateRejected ||
+    !numbers.GetEvenNumbers(1, 4).SequenceEqual(new[] { 2, 4 }))
+    throw new InvalidOperationException("Unexpected validation timing or query result.");
 
-void DemoWithClosure()
+public static class EnumerableExtensions
 {
-    int multiplier = 10;  // Outer variable
-
-    Console.WriteLine(Multiply(5));   // 50
-    Console.WriteLine(Multiply(3));   // 30
-
-    int Multiply(int n)
+    public static IEnumerable<int> GetEvenNumbersDeferred(
+        this IEnumerable<int> source, int start, int end)
     {
-        return n * multiplier;  // Accessing outer variable directly
-    }
-}
+        ArgumentNullException.ThrowIfNull(source);
+        if (start > end)
+            throw new ArgumentException("start must not exceed end");
 
-void DemoRecursive()
-{
-    Console.WriteLine($"5! = {Factorial(5)}");   // 120
-    Console.WriteLine($"10! = {Factorial(10)}"); // 3628800
-
-    int Factorial(int n)
-    {
-        if (n <= 1) return 1;
-        return n * Factorial(n - 1);  // Recursive call
-    }
-}
-
-IEnumerable<int> GetEvenNumbers(int start, int end)
-{
-    ValidateRange(start, end);
-
-    return GetEvenNumbersCore(start, end);
-
-    void ValidateRange(int s, int e)
-    {
-        if (s > e)
-            throw new ArgumentException("start cannot be greater than end");
+        foreach (int item in source)
+            if (item >= start && item <= end && item % 2 == 0)
+                yield return item;
     }
 
-    IEnumerable<int> GetEvenNumbersCore(int s, int e)
+    public static IEnumerable<int> GetEvenNumbers(
+        this IEnumerable<int> source, int start, int end)
     {
-        for (int i = s; i <= e; i++)
+        ArgumentNullException.ThrowIfNull(source);
+        if (start > end)
+            throw new ArgumentException("start must not exceed end");
+
+        return Core(source, start, end);
+
+        static IEnumerable<int> Core(IEnumerable<int> src, int s, int e)
         {
-            if (i % 2 == 0)
-                yield return i;
+            foreach (int item in src)
+                if (item >= s && item <= e && item % 2 == 0)
+                    yield return item;
         }
     }
 }

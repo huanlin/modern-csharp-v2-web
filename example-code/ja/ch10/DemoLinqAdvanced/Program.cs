@@ -18,7 +18,8 @@ foreach (var d in departments)
 }
 
 var allMembers = departments.SelectMany(d => d.Members);
-Console.WriteLine($"\n全メンバー（平坦化）: {string.Join(", ", allMembers)}");
+Console.WriteLine(
+    $"\n全メンバー（平坦化）: {string.Join(", ", allMembers)}");
 
 // --------------------------------------------------------------
 // 2. First / FirstOrDefault / Single
@@ -42,7 +43,8 @@ Console.WriteLine("\n3. Any / All");
 Console.WriteLine(new string('-', 40));
 
 var hasHighSalary = employees.Any(e => e.Salary > 70000);
-Console.WriteLine($"給与 70k 超はいるか? {(hasHighSalary ? "はい" : "いいえ")}");
+Console.WriteLine(
+    $"給与 70k 超はいるか? {(hasHighSalary ? "はい" : "いいえ")}");
 
 var allAdults = employees.All(e => e.Age >= 18);
 Console.WriteLine($"全員成人か? {(allAdults ? "はい" : "いいえ")}");
@@ -64,7 +66,8 @@ Console.WriteLine($"最低給与（MinBy）: {lowestPaid?.Name} (${lowestPaid?.S
 
 if (employees.TryGetNonEnumeratedCount(out int count))
 {
-    Console.WriteLine($"高速件数取得（TryGetNonEnumeratedCount）: {count}");
+    Console.WriteLine(
+        $"高速件数取得（TryGetNonEnumeratedCount）: {count}");
 }
 
 // --------------------------------------------------------------
@@ -87,7 +90,8 @@ Console.WriteLine("\n6. Distinct / DistinctBy (.NET 6)");
 Console.WriteLine(new string('-', 40));
 
 var depts = employees.Select(e => e.Department).Distinct();
-Console.WriteLine($"部門一覧（Distinct）: {string.Join(", ", depts)}");
+Console.WriteLine(
+    $"部門一覧（Distinct）: {string.Join(", ", depts)}");
 
 var distinctByDept = employees.DistinctBy(e => e.Department);
 Console.WriteLine("部門ごとの代表（DistinctBy）:");
@@ -110,7 +114,8 @@ foreach (var group in byDept)
 }
 
 Console.WriteLine("\n[CountBy (.NET 9)]");
-foreach (var (deptKey, empCount) in employees.CountBy(e => e.Department))
+foreach (var (deptKey,
+    empCount) in employees.CountBy(e => e.Department))
 {
     Console.WriteLine($"  {deptKey}: {empCount} 人");
 }
@@ -146,6 +151,33 @@ int[] scores = [85, 92, 78];
 var paired = names.Zip(scores, (n, s) => $"{n}: {s} 点");
 Console.WriteLine($"  ペア結果: {string.Join(", ", paired)}");
 
+// 空のシーケンスと複数件の一致を検証する。
+int[] empty = [];
+if (empty.Any() || !empty.All(n => n > 0) || empty.Sum() != 0 ||
+    empty.FirstOrDefault() != 0 || empty.SingleOrDefault() != 0)
+    throw new InvalidOperationException(
+        "空のシーケンスの結果が予想と異なります。");
+bool rejected = false;
+try { new[] { 1, 2 }.SingleOrDefault(); }
+catch (InvalidOperationException) { rejected = true; }
+if (!rejected)
+    throw new InvalidOperationException(
+        "SingleOrDefault は複数の一致を拒否する必要があります。");
+
+var counts = employees.GroupBy(e => e.Department)
+    .ToDictionary(g => g.Key, g => g.Count());
+var totals = employees.GroupBy(e => e.Department)
+    .ToDictionary(g => g.Key, g => g.Sum(e => e.Salary));
+foreach (var (dept,
+    countByDept) in employees.CountBy(e => e.Department))
+    if (counts[dept] != countByDept)
+        throw new InvalidOperationException(
+        "CountBy の結果が予想と異なります。");
+foreach (var (dept, total) in totalSalaryByDept)
+    if (totals[dept] != total)
+        throw new InvalidOperationException(
+        "AggregateBy の結果が予想と異なります。");
+
 Console.WriteLine("\n=== 例の終了 ===");
 
 // ============================================================
@@ -171,6 +203,7 @@ static List<Department> GetDepartments() =>
     new("Marketing", ["Grace"])
 ];
 
-public record Employee(string Name, string Department, decimal Salary, int Age, string Title);
+public record Employee(string Name, string Department, decimal Salary,
+    int Age, string Title);
 
 public record Department(string Name, string[] Members);

@@ -9,7 +9,8 @@ var service = new CachedDataService();
 // --------------------------------------------------------------
 Console.WriteLine("1. 1 回目呼び出し（キャッシュミス）");
 
-// 状態確認のために Task へ変換する。再利用が必要な場合も、先に Task 化する
+// 状態確認のために Task へ変換する。再利用が必要な場合は一度だけ Task
+// 化する
 Task<int> t1 = service.GetDataAsync(1).AsTask(); 
 
 Console.WriteLine($"Task 完了済み? {t1.IsCompleted}");
@@ -34,6 +35,7 @@ Console.WriteLine("\n=== 例の終了 ===");
 
 public class CachedDataService
 {
+    // 逐次呼び出しのみ。キャッシュの並行アクセスには非対応。
     private Dictionary<int, int> _cache = new();
 
     public ValueTask<int> GetDataAsync(int id)
@@ -47,7 +49,7 @@ public class CachedDataService
         }
 
         // 2. キャッシュミス（Cold Path）
-        // 実際の非同期 I/O を実行するため Task が作られる
+        // 非同期 I/O を Task で模擬する
         Console.WriteLine("-> キャッシュミス、DB から読み込み...");
         return new ValueTask<int>(FetchFromDbAsync(id));
     }

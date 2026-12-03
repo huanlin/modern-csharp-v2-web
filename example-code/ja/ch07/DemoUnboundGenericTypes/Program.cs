@@ -26,8 +26,10 @@ holder.PrintType();
 Console.WriteLine("\n3. リフレクションとジェネリック");
 Console.WriteLine(new string('-', 40));
 
-object customerRepo = RepositoryFactory.CreateRepository(typeof(Customer));
-Console.WriteLine($"生成されたオブジェクト型: {customerRepo.GetType().Name}");
+object customerRepo =
+    RepositoryFactory.CreateRepository(typeof(Customer));
+Console.WriteLine(
+    $"生成されたオブジェクト型: {customerRepo.GetType().Name}");
 
 Console.WriteLine("\n=== 例の終了 ===");
 
@@ -61,6 +63,8 @@ public static class RepositoryFactory
     {
         Type openType = typeof(Repository<>);
         Type closedType = openType.MakeGenericType(entityType);
-        return Activator.CreateInstance(closedType)!;
+        return Activator.CreateInstance(closedType)
+            ?? throw new InvalidOperationException(
+                "インスタンスを作成できません");
     }
 }

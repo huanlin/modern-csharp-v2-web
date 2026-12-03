@@ -34,7 +34,7 @@ List<string> stringList = new List<string> { "Hello", "World" };
 // List<object> objectList = stringList;  // 編譯錯誤！
 
 Console.WriteLine("List<string> 不能指派給 List<object>");
-Console.WriteLine("這是因為 List<T> 是不變的（Invariant）");
+Console.WriteLine("這是因為 List<T> 不支援變異轉換（Invariant）");
 
 // --------------------------------------------------------------
 // 3. IEnumerable<out T> 的共變性
@@ -80,7 +80,7 @@ Console.WriteLine($"  {string.Join(", ", list)}");
 // --------------------------------------------------------------
 // 6. 委派的共變性與逆變性
 // --------------------------------------------------------------
-Console.WriteLine("\n6. 委派的共變性與逆變性");
+Console.WriteLine("\n6. 委派的共變性與逆變性（第 8 章延伸閱讀）");
 Console.WriteLine(new string('-', 40));
 
 // Func<out TResult> 是共變的

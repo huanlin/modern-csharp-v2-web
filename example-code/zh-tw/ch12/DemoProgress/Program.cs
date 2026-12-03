@@ -3,7 +3,7 @@
 Console.WriteLine("=== 進度報告機制 ===\n");
 
 // 建立 Progress<T> 物件，並定義當進度更新時要執行的 Callback
-// 注意：在 UI 程式中，這個 Callback 會自動在 UI 執行緒上執行
+// 在 UI 執行緒建構時，Progress 會捕獲 UI context；Console 預設沒有。
 var progress = new Progress<int>(percent => 
 {
     Console.Write($"\r目前進度: {percent}%   "); // \r 回到行首覆蓋輸出
@@ -13,7 +13,7 @@ Console.WriteLine("開始執行...");
 
 await ProcessAsync(progress);
 
-Console.WriteLine("\n\n執行完成！");
+Console.WriteLine("\n\n作業完成（已排程的通知可能仍未執行）！");
 
 // ============================================================
 // 模擬長時間工作
@@ -26,7 +26,7 @@ async Task ProcessAsync(IProgress<int> progress)
     {
         for (int i = 0; i <= 100; i += 10)
         {
-            // 報告進度
+            // 回報進度
             // 如果 progress 為 null，這行就不會執行 (安全)
             progress?.Report(i);
             

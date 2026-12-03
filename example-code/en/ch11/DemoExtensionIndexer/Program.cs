@@ -1,17 +1,35 @@
-Console.WriteLine("=== C# 15 extension indexer ===");
-Console.WriteLine("Reading numbers[4] from a forward-only sequence:");
+var buffer = new SampleBuffer<int>(new[] { 10, 20, 30 });
+if (buffer.GetAt(2) != buffer[2] || buffer[2] != 30)
+    throw new InvalidOperationException("Unexpected indexer result.");
 
+// Counterexample: indexing deferred sequences may re-enumerate.
+int produced = 0;
 IEnumerable<int> numbers = TraceSequence();
-int fifth = numbers[4];
+Console.WriteLine(numbers[2]);
+Console.WriteLine(numbers[2]);
+if (produced != 6)
+    throw new InvalidOperationException("Unexpected enumeration count.");
 
-Console.WriteLine("Result: " + fifth);
-
-static IEnumerable<int> TraceSequence()
+IEnumerable<int> TraceSequence()
 {
     for (int value = 1; value <= 10; value++)
     {
-        Console.WriteLine("  yielded " + value);
+        produced++;
+        Console.WriteLine($"Produced: {value}");
         yield return value;
+    }
+}
+
+public sealed class SampleBuffer<T>(IReadOnlyList<T> items)
+{
+    public T GetAt(int index) => items[index];
+}
+
+public static class BufferExtensions
+{
+    extension<T>(SampleBuffer<T> buffer)
+    {
+        public T this[int index] => buffer.GetAt(index);
     }
 }
 

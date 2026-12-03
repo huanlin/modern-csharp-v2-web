@@ -15,7 +15,8 @@ public static class EnumerableExtensions
     {
         public IEnumerable<TSource> WhereNotNull()
         {
-            return source.Where(x => x is not null)!;
+            ArgumentNullException.ThrowIfNull(source);
+            return source.OfType<TSource>();
         }
     }
     
@@ -67,15 +68,18 @@ public class Program
 
         // 情境 3：擴充運算子（使用 + 語法）
         Console.WriteLine("情境 3：擴充運算子");
-        var list1 = new[] { "a", "b" };
-        var list2 = new[] { "c", "d" };
+        IEnumerable<string> list1 = new[] { "a", "b" };
+        IEnumerable<string> list2 = new[] { "c", "d" };
         var merged = list1 + list2;
         Console.WriteLine($"  [\"a\",\"b\"] + [\"c\",\"d\"] = [{string.Join(", ", merged)}]\n");
 
-        // 情境 4：WhereNotNull（過濾後會回傳非 null 型別）
+        // 情境 4：WhereNotNull（篩選後會回傳非 null 型別）
         Console.WriteLine("情境 4：過濾 null 並收斂型別");
         var names = new[] { "Alice", null, "Bob", null };
-        var validNames = names.WhereNotNull();
+        IEnumerable<string> validNames = names.WhereNotNull();
+        if (!validNames.SequenceEqual(new[] { "Alice", "Bob" }) ||
+            !merged.SequenceEqual(new[] { "a", "b", "c", "d" }))
+            throw new InvalidOperationException("擴充成員結果不符預期。");
         Console.WriteLine($"  過濾 null 後：[{string.Join(", ", validNames)}]");
 
         // 說明

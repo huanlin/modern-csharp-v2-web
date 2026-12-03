@@ -1,94 +1,82 @@
-﻿// Demo: Extending LINQ
-// LINQ itself is implemented via extension methods. You can add your own LINQ operators.
+string?[] names = ["Alice", null, "Bob", null, "Charlie"];
+IEnumerable<string> validNames = names.WhereNotNull();
+var numbers = Enumerable.Range(1, 10);
+foreach (var batch in numbers.Batch(3))
+    Console.WriteLine(string.Join(", ", batch));
 
-// Custom LINQ extension methods
+var sampled = Enumerable.Range(1, 12).TakeEvery(3);
+Console.WriteLine(string.Join(", ", sampled));
+if (!sampled.SequenceEqual(new[] { 1, 4, 7, 10 }) ||
+    !numbers.TakeEvery(1).SequenceEqual(numbers) ||
+    Array.Empty<int>().TakeEvery(3).Any() ||
+    !validNames.SequenceEqual(new[] { "Alice", "Bob", "Charlie" }) ||
+    !numbers.Batch(3).SelectMany(x => x).SequenceEqual(numbers))
+    throw new InvalidOperationException("Unexpected custom LINQ result.");
+
+bool stepRejected = false, sizeRejected = false;
+try { _ = numbers.TakeEvery(0); }
+catch (ArgumentOutOfRangeException) { stepRejected = true; }
+try { _ = numbers.Batch(0); }
+catch (ArgumentOutOfRangeException) { sizeRejected = true; }
+if (!stepRejected || !sizeRejected)
+    throw new InvalidOperationException("Invalid arguments must be rejected at call time.");
+
 public static class LinqExtensions
 {
-    /// <summary>
-    /// Filters out null elements, returning only non-null items.
-    /// </summary>
     public static IEnumerable<T> WhereNotNull<T>(this IEnumerable<T?> source)
         where T : class
     {
-        return source.Where(x => x != null)!;
+        ArgumentNullException.ThrowIfNull(source);
+        return source.OfType<T>();
     }
 
-    /// <summary>
-    /// Splits a sequence into batches of a specified size.
-    /// </summary>
-    public static IEnumerable<IEnumerable<T>> Batch<T>(this IEnumerable<T> source, int batchSize)
+    public static IEnumerable<IEnumerable<T>> Batch<T>(
+        this IEnumerable<T> source, int batchSize)
     {
-        if (batchSize <= 0)
-            throw new ArgumentException("Batch size must be greater than 0", nameof(batchSize));
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(batchSize);
+        return Core(source, batchSize);
 
-        var batch = new List<T>(batchSize);
-        foreach (var item in source)
+        static IEnumerable<IEnumerable<T>> Core(IEnumerable<T> src, int size)
         {
-            batch.Add(item);
-            if (batch.Count == batchSize)
+            var batch = new List<T>();
+            foreach (T item in src)
             {
+                batch.Add(item);
+                if (batch.Count == size)
+                {
+                    yield return batch;
+                    batch = new List<T>();
+                }
+            }
+            if (batch.Count > 0)
                 yield return batch;
-                batch = new List<T>(batchSize);
+        }
+    }
+
+    public static IEnumerable<T> TakeEvery<T>(
+        this IEnumerable<T> source, int step)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(step);
+
+        return Core(source, step);
+
+        static IEnumerable<T> Core(IEnumerable<T> src, int interval)
+        {
+            int remaining = 0;
+            foreach (T item in src)
+            {
+                if (remaining == 0)
+                {
+                    yield return item;
+                    remaining = interval - 1;
+                }
+                else
+                {
+                    remaining--;
+                }
             }
         }
-
-        if (batch.Count > 0)
-            yield return batch;
-    }
-
-    /// <summary>
-    /// Takes every Nth element from the sequence.
-    /// </summary>
-    public static IEnumerable<T> TakeEvery<T>(this IEnumerable<T> source, int step)
-    {
-        if (step <= 0)
-            throw new ArgumentException("Step must be greater than 0", nameof(step));
-
-        int index = 0;
-        foreach (var item in source)
-        {
-            if (index % step == 0)
-                yield return item;
-            index++;
-        }
-    }
-}
-
-// Demo Main Program
-public class Program
-{
-    public static void Main()
-    {
-        Console.WriteLine("=== Extending LINQ Demo ===\n");
-
-        // Scenario 1: WhereNotNull - Filtering nulls
-        Console.WriteLine("Scenario 1: WhereNotNull - Filtering null elements");
-        var names = new[] { "Alice", null, "Bob", null, "Charlie" };
-        Console.WriteLine($"  Original data: {string.Join(", ", names.Select(n => n ?? "null"))}");
-        var validNames = names.WhereNotNull().ToList();
-        Console.WriteLine($"  Filtered results: {string.Join(", ", validNames)}\n");
-
-        // Scenario 2: Batch - Splitting sequence into batches
-        Console.WriteLine("Scenario 2: Batch - Splitting sequence into batches");
-        var numbers = Enumerable.Range(1, 10);
-        Console.WriteLine($"  Original data: {string.Join(", ", numbers)}");
-        Console.WriteLine($"  Split into batches of 3:");
-        foreach (var batch in numbers.Batch(3))
-        {
-            Console.WriteLine($"    [{string.Join(", ", batch)}]");
-        }
-
-        // Scenario 3: TakeEvery - Periodic sampling
-        Console.WriteLine("\nScenario 3: TakeEvery - Taking every Nth element");
-        var items = Enumerable.Range(1, 12);
-        Console.WriteLine($"  Original data: {string.Join(", ", items)}");
-        var sampled = items.TakeEvery(3).ToList();
-        Console.WriteLine($"  Taking every 3rd element: {string.Join(", ", sampled)}");
-
-        // Explanation
-        Console.WriteLine("\n=== Explanation ===");
-        Console.WriteLine("These extension methods demonstrate how to add new features to LINQ.");
-        Console.WriteLine("Note: .NET 6+ already includes Chunk (conceptually similar to Batch, but it returns arrays).");
-        Console.WriteLine("Custom extension methods are suitable for project-specific query logic.");
     }
 }

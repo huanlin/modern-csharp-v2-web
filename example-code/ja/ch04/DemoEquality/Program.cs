@@ -5,7 +5,8 @@ var p1 = new Person("Alice", 30);
 var p2 = new Person("Alice", 30);
 Console.WriteLine($"p1 == p2: {p1 == p2}");  // True
 Console.WriteLine($"p1.Equals(p2): {p1.Equals(p2)}");  // True
-Console.WriteLine($"ReferenceEquals(p1, p2): {ReferenceEquals(p1, p2)}");  // False
+Console.WriteLine(
+    $"ReferenceEquals(p1, p2): {ReferenceEquals(p1, p2)}");  // False
 
 Console.WriteLine();
 Console.WriteLine("=== record: 自動の値等価 ===");
@@ -19,16 +20,24 @@ Console.WriteLine("=== GetHashCode の重要性 ===");
 var dict = new Dictionary<Person, string>();
 dict[p1] = "First";
 Console.WriteLine($"dict[p1]: {dict[p1]}");
-Console.WriteLine($"dict[p2]: {dict[p2]}");  // ヒット: Equals と GetHashCode の両方が一貫しているため
+// ヒット: Equals と GetHashCode の両方が一貫しているため
+Console.WriteLine($"dict[p2]: {dict[p2]}");
 
 Console.WriteLine();
 Console.WriteLine("=== HashCode.Combine の確認 ===");
 Console.WriteLine($"p1.GetHashCode(): {p1.GetHashCode()}");
 Console.WriteLine($"p2.GetHashCode(): {p2.GetHashCode()}");
-Console.WriteLine($"ハッシュ値が同一: {p1.GetHashCode() == p2.GetHashCode()}");
+Console.WriteLine(
+    $"ハッシュ値が同一: {p1.GetHashCode() == p2.GetHashCode()}");
+
+if (p1 != p2 || !p1.Equals((object)p2) ||
+    p1.GetHashCode() != p2.GetHashCode() ||
+    dict[p2] != "First" || r1 != r2 || p1 == null)
+    throw new InvalidOperationException(
+        "等価性の確認に失敗しました。");
 
 // class で値等価を手動実装
-public class Person : IEquatable<Person>
+public sealed class Person : IEquatable<Person>
 {
     public string Name { get; }
     public int Age { get; }
@@ -62,7 +71,8 @@ public class Person : IEquatable<Person>
         return left.Equals(right);
     }
 
-    public static bool operator !=(Person? left, Person? right) => !(left == right);
+    public static bool operator !=(Person? left,
+        Person? right) => !(left == right);
 }
 
 // record は値等価を自動実装

@@ -12,12 +12,14 @@ Action<OrderPlaced> orderPlacedHandler = evt =>
 aggregator.Subscribe(orderPlacedHandler);
 
 // Module B subscribes to payment events
-aggregator.Subscribe<PaymentReceived>(evt =>
-    Console.WriteLine($"  [Payment Module] Order {evt.OrderId} payment completed"));
+Action<PaymentReceived> paymentHandler = evt =>
+    Console.WriteLine($"  [Payment Module] Order {evt.OrderId} payment completed");
+aggregator.Subscribe(paymentHandler);
 
 // Module C subscribes to all order events
-aggregator.Subscribe<OrderPlaced>(evt =>
-    Console.WriteLine($"  [Notification Module] Sending order confirmation email to customer"));
+Action<OrderPlaced> notificationHandler = evt =>
+    Console.WriteLine($"  [Notification Module] Sending order confirmation email to customer");
+aggregator.Subscribe(notificationHandler);
 
 Console.WriteLine("Publishing OrderPlaced event:");
 aggregator.Publish(new OrderPlaced("ORD-001", 1500));
@@ -26,8 +28,31 @@ Console.WriteLine("\nPublishing PaymentReceived event:");
 aggregator.Publish(new PaymentReceived("ORD-001"));
 
 aggregator.Unsubscribe(orderPlacedHandler);
+aggregator.Unsubscribe(paymentHandler);
+aggregator.Unsubscribe(notificationHandler);
 
-Console.ReadKey();
+// Verify subscription changes affect the next publication.
+int firstCount = 0, nextCount = 0;
+Action<OrderPlaced> next = _ => nextCount++;
+Action<OrderPlaced>? first = null;
+first = _ =>
+{
+    firstCount++;
+    aggregator.Unsubscribe(first!);
+    aggregator.Subscribe(next);
+};
+aggregator.Subscribe(first);
+aggregator.Publish(new OrderPlaced("TEST-1", 100));
+if (firstCount != 1 || nextCount != 0)
+    throw new InvalidOperationException("Unexpected current notification snapshot.");
+aggregator.Publish(new OrderPlaced("TEST-2", 100));
+if (firstCount != 1 || nextCount != 1)
+    throw new InvalidOperationException("Unexpected next notification snapshot.");
+aggregator.Unsubscribe(next);
+aggregator.Publish(new OrderPlaced("TEST-3", 100));
+if (nextCount != 1)
+    throw new InvalidOperationException("Unsubscription failed.");
+
 
 // ============================================================
 // Helper Classes
@@ -70,10 +95,11 @@ public class EventAggregator
 
         if (_subscribers.TryGetValue(eventType, out var handlers))
         {
-            // Take a snapshot so subscription changes during publication don't break enumeration.
-            foreach (Action<TEvent> handler in handlers.Cast<Action<TEvent>>().ToArray())
+            // Take a snapshot before dispatch.
+            Delegate[] snapshot = handlers.ToArray();
+            foreach (Delegate handler in snapshot)
             {
-                handler(eventData);
+                ((Action<TEvent>)handler)(eventData);
             }
         }
     }

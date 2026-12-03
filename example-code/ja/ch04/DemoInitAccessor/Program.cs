@@ -4,17 +4,17 @@ Console.WriteLine("=== init アクセサー ===");
 var person = new Person { Name = "Alice", Age = 30 };
 Console.WriteLine($"名前: {person.Name}, 年齢: {person.Age}");
 
-// 初期化後の変更はコンパイルエラー
-// person.Name = "Bob";  // ✗ init プロパティは初期化時のみ設定可能
+// 初期化後の init プロパティへの代入はコンパイル エラー
+// person.Name = "Bob";  // ✘ init プロパティは初期化時のみ設定可能
 
 Console.WriteLine();
 Console.WriteLine("=== required 修飾子 ===");
 // Name は必須
-var employee = new Employee { Name = "Bob" };  // ✓ Age は任意
+var employee = new Employee { Name = "Bob" };  // ✔ Age は任意
 Console.WriteLine($"従業員: {employee.Name}, 年齢: {employee.Age}");
 
 // Name 未設定だとコンパイルエラー
-// var invalid = new Employee { Age = 30 };  // ✗ Name は required
+// var invalid = new Employee { Age = 30 };  // ✘ Name は required
 
 // init アクセサーを使用
 public class Person

@@ -5,7 +5,7 @@ Console.WriteLine("=== 3.3 Null Operators ===\n");
 // Null Coalescing Operator (??)
 Console.WriteLine("[Null Coalescing Operator ??]");
 int? x = null;
-int y = x ?? 5;  // y's result is 5
+int y = x ?? 5;  // y becomes 5
 Console.WriteLine($"int? x = null; x ?? 5 = {y}");
 
 int? score = null;
@@ -55,7 +55,7 @@ Console.WriteLine($"\"Hello\"?[0] = {firstChar}");
 Console.WriteLine("Using str?[0] on an empty string can still throw an index-out-of-range exception.");
 Console.WriteLine($"FirstCharOrNull(\"\") = {FirstCharOrNull("")?.ToString() ?? "null"}");
 
-// Chain Calling (Short-circuiting behavior)
+// Chaining (short-circuiting behavior)
 Console.WriteLine("\n[Chain Calling]");
 Customer? customer = new Customer { Name = "Alice", Orders = new List<Order> { new Order { Amount = 100 } } };
 int? orderCount = customer?.Orders?.Count;

@@ -6,7 +6,8 @@ Console.WriteLine(new string('-', 40));
 
 // 使用委派（Calculate 委派型別定義在檔案底部）
 Calculate add = (x, y) => x + y;
-Calculate multiply = (x, y) => x * y;
+Calculate multiply = Multiply;
+static int Multiply(int x, int y) => x * y;
 
 Console.WriteLine($"add(10, 5) = {add(10, 5)}");
 Console.WriteLine($"multiply(10, 5) = {multiply(10, 5)}");
@@ -35,7 +36,7 @@ logger.SetLogHandler((message, level) =>
 logger.Log("應用程式啟動", LogLevel.Info);
 logger.Log("記憶體使用過高", LogLevel.Warning);
 
-// 3. 使用 Predicate<T> 實現搜尋功能
+// 3. 使用 Predicate<T> 實作搜尋功能
 Console.WriteLine("\n3. 使用 Predicate<T> 實現搜尋");
 Console.WriteLine(new string('-', 40));
 
@@ -45,14 +46,19 @@ fruits.Add("Mango");
 fruits.Add("Banana");
 
 // 尋找以 "go" 結尾的字串
-string? result = fruits.Find(s => s.EndsWith("go"));
+static bool EndsWithGo(string s) => s.EndsWith("go");
+string? result = fruits.Find(EndsWithGo);
+if (result != "Mango" || fruits.Find(s => s.EndsWith("go")) != result ||
+    multiply(6, 7) != 42)
+    throw new InvalidOperationException("委派結果不符預期。");
 Console.WriteLine($"以 'go' 結尾的水果：{result}");
 
 // 尋找包含 'a' 的字串
 result = fruits.Find(s => s.Contains('a'));
 Console.WriteLine($"包含 'a' 的水果：{result}");
 
-Console.ReadKey();
+if (!Console.IsInputRedirected)
+    Console.ReadKey();
 
 // ============================================================
 // 委派型別宣告

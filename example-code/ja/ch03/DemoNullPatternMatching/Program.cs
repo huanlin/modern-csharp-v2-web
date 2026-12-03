@@ -9,11 +9,14 @@ User? user1 = null;
 User? user2 = new User { Name = "Alice", IsVip = true };
 
 // 従来の書き方
-if (user1 == null) Console.WriteLine("user1 == null: true（従来書式）");
+if (user1 == null) Console.WriteLine(
+    "user1 == null: true（従来書式）");
 
 // モダンな書き方
-if (user1 is null) Console.WriteLine("user1 is null: true（モダン書式）");
-if (user2 is not null) Console.WriteLine("user2 is not null: true（モダン書式）");
+if (user1 is null) Console.WriteLine(
+    "user1 is null: true（モダン書式）");
+if (user2 is not null) Console.WriteLine(
+    "user2 is not null: true（モダン書式）");
 
 // is null はカスタム == 演算子の影響を受けない
 Console.WriteLine("\n[利点: is null はカスタム == の影響を受けない]");
@@ -31,7 +34,8 @@ string GetDisplayName(User? user) => user switch
 };
 
 Console.WriteLine($"GetDisplayName(null) = {GetDisplayName(null)}");
-Console.WriteLine($"GetDisplayName(VIP ユーザー) = {GetDisplayName(user2)}");
+Console.WriteLine(
+    $"GetDisplayName(VIP ユーザー) = {GetDisplayName(user2)}");
 Console.WriteLine($"GetDisplayName(通常ユーザー) = {GetDisplayName(new User { Name = "Bob", IsVip = false })}");
 
 // プロパティパターンと null
@@ -126,13 +130,15 @@ enum OrderStatus
 // is null の利点説明用: カスタム == を持つクラス
 class CustomEquality
 {
-    public static bool operator ==(CustomEquality? a, CustomEquality? b)
+    public static bool operator ==(CustomEquality? a,
+        CustomEquality? b)
     {
         // わざと true を返す（不正実装の想定）
         return true;
     }
 
-    public static bool operator !=(CustomEquality? a, CustomEquality? b)
+    public static bool operator !=(CustomEquality? a,
+        CustomEquality? b)
     {
         return !(a == b);
     }

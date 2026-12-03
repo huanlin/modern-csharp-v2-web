@@ -61,6 +61,7 @@ public static class RepositoryFactory
     {
         Type openType = typeof(Repository<>);
         Type closedType = openType.MakeGenericType(entityType);
-        return Activator.CreateInstance(closedType)!;
+        return Activator.CreateInstance(closedType)
+            ?? throw new InvalidOperationException("無法建立實體");
     }
 }

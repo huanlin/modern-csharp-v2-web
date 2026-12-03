@@ -5,7 +5,8 @@ Console.WriteLine("1. カスタムデリゲート型");
 Console.WriteLine(new string('-', 40));
 
 Calculate add = (x, y) => x + y;
-Calculate multiply = (x, y) => x * y;
+Calculate multiply = Multiply;
+static int Multiply(int x, int y) => x * y;
 
 Console.WriteLine($"add(10, 5) = {add(10, 5)}");
 Console.WriteLine($"multiply(10, 5) = {multiply(10, 5)}");
@@ -42,13 +43,20 @@ fruits.Add("Apple");
 fruits.Add("Mango");
 fruits.Add("Banana");
 
-string? result = fruits.Find(s => s.EndsWith("go"));
+static bool EndsWithGo(string s) => s.EndsWith("go");
+string? result = fruits.Find(EndsWithGo);
+if (result != "Mango" ||
+    fruits.Find(s => s.EndsWith("go")) != result ||
+    multiply(6, 7) != 42)
+    throw new InvalidOperationException(
+        "デリゲートの結果が予想と異なります。");
 Console.WriteLine($"'go' で終わる果物: {result}");
 
 result = fruits.Find(s => s.Contains('a'));
 Console.WriteLine($"'a' を含む果物: {result}");
 
-Console.ReadKey();
+if (!Console.IsInputRedirected)
+    Console.ReadKey();
 
 // ============================================================
 // デリゲート型宣言

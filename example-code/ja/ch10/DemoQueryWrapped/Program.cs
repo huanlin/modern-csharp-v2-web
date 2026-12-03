@@ -1,27 +1,18 @@
-// デモ: Wrapped Query
-
-Console.WriteLine("=== ラップしたクエリの例 ===\n");
-
-string[] names = ["Tom", "Dick", "Harry", "Mary", "Jay"];
+// 同じ射影とフィルタリングのクエリ構成を比較する
+string[] names = [" Tom ", " Al ", "Harry", " Mary ", "Jay"];
 
 var wrappedQuery = from n1 in
-                   (
-                       from n2 in names
-                       select n2.Replace("a", "").Replace("e", "")
-                                .Replace("i", "").Replace("o", "").Replace("u", "")
-                   )
-                   where n1.Length > 2
-                   orderby n1
-                   select n1;
-
-Console.WriteLine($"ラップしたクエリの結果: {string.Join(", ", wrappedQuery)}");
+            (from n2 in names select n2.Trim())
+            where n1.Length > 2
+            orderby n1
+            select n1;
 
 var fluentQuery = names
-    .Select(n => n.Replace("a", "").Replace("e", "")
-                  .Replace("i", "").Replace("o", "").Replace("u", ""))
+    .Select(n => n.Trim())
     .Where(n => n.Length > 2)
     .OrderBy(n => n);
 
-Console.WriteLine($"Fluent 構文結果: {string.Join(", ", fluentQuery)}");
-
-Console.WriteLine("\n=== 例の終了 ===");
+if (!wrappedQuery.SequenceEqual(fluentQuery))
+    throw new InvalidOperationException(
+        "クエリ結果が一致しません。");
+Console.WriteLine(string.Join(", ", wrappedQuery));

@@ -1,5 +1,5 @@
 ﻿// 示範：擴充方法之間的衝突解決
-// 當多個擴充方法有相容的簽章時，C# 會選擇參數型別較具體的版本。
+// 根據接收者的編譯時期型別及多載解析規則，選擇較佳的適用方法。
 
 // 針對 string 型別的擴充方法
 public static class StringHelper
@@ -51,7 +51,8 @@ public class Program
         // 優先順序規則總結
         Console.WriteLine("=== 優先順序規則 ===");
         Console.WriteLine("1. 實例方法 > 擴充方法");
-        Console.WriteLine("2. 具體型別 (class/struct) > 介面 (interface)");
-        Console.WriteLine("3. 較具體的型別 > 較泛化的型別");
+        Console.WriteLine("2. 依目前可見範圍找出擴充方法候選");
+        Console.WriteLine("3. 依編譯時期型別及多載解析規則選擇較佳候選");
+        Console.WriteLine("無法選出唯一較佳候選時，會產生 CS0121");
     }
 }

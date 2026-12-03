@@ -33,5 +33,6 @@ var grouped = dict
 Console.WriteLine("\nLINQ の結果:");
 foreach (var item in grouped)
 {
-    Console.WriteLine($"  MoreThan3={item.MoreThan3}, Count={item.Count}");
+    Console.WriteLine(
+        $"  MoreThan3={item.MoreThan3}, Count={item.Count}");
 }

@@ -3,7 +3,7 @@
 Console.WriteLine("=== Boxing ===");
 
 int i = 123;
-object o = i;  // Boxing: Encapsulating an int into an object on the Heap
+object o = i;  // Boxing: Copying an int into a boxed object
 
 Console.WriteLine($"i = {i}");
 Console.WriteLine($"o = {o}");
@@ -13,7 +13,7 @@ Console.WriteLine("During boxing, the CLR allocates memory on the heap and copie
 Console.WriteLine();
 Console.WriteLine("=== Unboxing ===");
 
-int j = (int)o;  // Unboxing: Casting the object back to int
+int j = (int)o;  // Unboxing: Extracting the int from the boxed object
 
 Console.WriteLine($"j = {j}");
 Console.WriteLine("During unboxing, the CLR checks the type and copies the value into the destination value-type storage location");

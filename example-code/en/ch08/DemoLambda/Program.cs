@@ -1,4 +1,4 @@
-// Demo: Various Syntax of Lambda Expressions
+// Demo: Lambda expression syntax
 
 Console.WriteLine("=== Lambda Expression Examples ===\n");
 
@@ -8,7 +8,7 @@ Console.WriteLine("=== Lambda Expression Examples ===\n");
 Console.WriteLine("1. Expression Lambda vs. Statement Lambda");
 Console.WriteLine(new string('-', 40));
 
-// Expression lambda (single line, no curly braces)
+// Expression lambda (single expression, no enclosing statement block)
 Func<int, int> square1 = x => x * x;
 
 // Statement lambda (with curly braces and return)
@@ -32,7 +32,7 @@ Func<string, bool> predicate1 = (string s) => { return s.Length > 5; };
 // Omitting parameter type
 Func<string, bool> predicate2 = (s) => { return s.Length > 5; };
 
-// Omitting parentheses (only for a single parameter)
+// Omitting parentheses (one implicitly typed parameter)
 Func<string, bool> predicate3 = s => { return s.Length > 5; };
 
 // Omitting curly braces and return
@@ -117,10 +117,10 @@ var numbers = new[] { 1, 2, 3, 4, 5 };
 var evens = numbers.Where(x => x % 2 == 0);
 Console.WriteLine($"Even numbers (LINQ + Lambda): {string.Join(", ", evens)}");
 
-// Local method is suitable for: recursion needs
+// Local functions are useful for recursion
 int Factorial(int n)
 {
-    // Local methods support recursion
+    // Local functions support recursion
     int FactorialImpl(int x)
     {
         if (x <= 1) return 1;

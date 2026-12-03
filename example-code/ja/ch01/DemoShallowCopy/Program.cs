@@ -17,8 +17,10 @@ team2.Members.Add("Charlie");    // Members は同じ List を参照している
 
 Console.WriteLine($"team1.Name = {team1.Name}");            // Dev
 Console.WriteLine($"team2.Name = {team2.Name}");            // QA
-Console.WriteLine($"team1.Members.Count = {team1.Members.Count}");  // 3（影響あり）
-Console.WriteLine($"team2.Members.Count = {team2.Members.Count}");  // 3
+Console.WriteLine(
+    $"team1.Members.Count = {team1.Members.Count}");  // 3（影響あり）
+Console.WriteLine(
+    $"team2.Members.Count = {team2.Members.Count}");  // 3
 Console.WriteLine("結論: シャローコピーはオブジェクト本体のみを複製し、参照型フィールドは同じ参照先を共有する");
 
 Console.WriteLine();

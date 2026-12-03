@@ -45,8 +45,8 @@ public sealed record class Paid(DateTime PaidAt) : OrderState;
 public sealed record class Shipped(string TrackingNumber) : OrderState;
 public sealed record class Cancelled(string Reason) : OrderState;
 
-public record class Cash;
-public record class CreditCard;
-public record class BankTransfer;
+public sealed record class Cash;
+public sealed record class CreditCard;
+public sealed record class BankTransfer;
 
 public union PaymentMethod(Cash, CreditCard, BankTransfer);

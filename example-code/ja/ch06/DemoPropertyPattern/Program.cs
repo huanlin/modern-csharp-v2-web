@@ -1,9 +1,9 @@
-// デモ: Property Pattern
+// デモ: プロパティ パターン
 
 Console.WriteLine("=== Property Pattern の例 ===\n");
 
 // --------------------------------------------------------------
-// 1. 基本的な Property Pattern
+// 1. 基本的な プロパティ パターン
 // --------------------------------------------------------------
 Console.WriteLine("1. 基本的な Property Pattern");
 Console.WriteLine(new string('-', 40));
@@ -54,7 +54,7 @@ foreach (Uri uri in uris)
 }
 
 // --------------------------------------------------------------
-// 3. ネストした Property Pattern
+// 3. ネストした プロパティ パターン
 // --------------------------------------------------------------
 Console.WriteLine("\n3. ネストした Property Pattern");
 Console.WriteLine(new string('-', 40));
@@ -62,14 +62,16 @@ Console.WriteLine(new string('-', 40));
 foreach (Person person in people)
 {
     // C# 10+ 簡略構文
-    if (person is { Address.City: "Taipei", Address.District: "Xinyi" or "Daan" })
+    if (person is { Address.City: "Taipei",
+        Address.District: "Xinyi" or "Daan" })
     {
-        Console.WriteLine($"{person.Name} は Taipei の Xinyi または Daan 区に在住");
+        Console.WriteLine(
+            $"{person.Name} は Taipei の Xinyi または Daan 区に在住");
     }
 }
 
 // --------------------------------------------------------------
-// 4. type pattern と組み合わせ
+// 4. 型パターン と組み合わせ
 // --------------------------------------------------------------
 Console.WriteLine("\n4. type pattern と組み合わせ");
 Console.WriteLine(new string('-', 40));
@@ -101,6 +103,37 @@ foreach (Person person in people)
     Console.WriteLine(description);
 }
 
+// 6. 3 種類の null チェックを比較
+Console.WriteLine("\n6. 他の null チェックとの比較");
+Person?[] cases =
+[
+    new Person("Adult", 18, new Address("Taipei", "Daan")),
+    new Person("Minor", 17, new Address("Taipei", "Daan")),
+    new Person("Other city", 30, new Address("Kaohsiung", "Zuoying")),
+    new Person("No address", 30, null),
+    null
+];
+
+bool[] expected = [true, false, false, false, false];
+
+for (int i = 0; i < cases.Length; i++)
+{
+    Person? person = cases[i];
+    bool traditional =
+        person is not null && person.Address is not null &&
+        person.Address.City == "Taipei" && person.Age >= 18;
+    bool conditional = person?.Address?.City == "Taipei" &&
+        person?.Age >= 18;
+    bool property = person is { Address.City: "Taipei", Age: >= 18 };
+
+    Console.WriteLine($"{person?.Name ?? "(null)"}: " +
+        $"{traditional}, {conditional}, {property}");
+    if (traditional != expected[i] || conditional != expected[i] ||
+        property != expected[i])
+        throw new InvalidOperationException(
+            "null チェックの結果が予想と異なります。");
+}
+
 Console.WriteLine("\n=== 例の終了 ===");
 
 // ============================================================
@@ -128,7 +161,8 @@ static string DescribeItem(object obj) => obj switch
 
 static string DescribePerson(Person person) => person switch
 {
-    { Name: var name, Age: >= 18 } => $"{name} は成人（{person.Age}歳）",
+    { Name: var name, Age: >= 18 } =>
+        $"{name} は成人（{person.Age}歳）",
     { Name: var name } => $"{name} は未成年（{person.Age}歳）"
 };
 
@@ -138,4 +172,4 @@ static string DescribePerson(Person person) => person switch
 
 public record Address(string City, string District);
 
-public record Person(string Name, int Age, Address Address);
+public record Person(string Name, int Age, Address? Address);

@@ -37,7 +37,8 @@ Console.WriteLine($"元注文の金額: {order.TotalAmount:C}");
 Console.WriteLine($"元注文の件数: {order.Items.Count}");
 
 // record でイミュータブルな注文明細を定義
-public record OrderItem(string ProductName, int Quantity, decimal UnitPrice)
+public record OrderItem(string ProductName, int Quantity,
+    decimal UnitPrice)
 {
     public decimal TotalPrice => Quantity * UnitPrice;
 }

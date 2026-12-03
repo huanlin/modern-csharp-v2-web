@@ -11,6 +11,18 @@ Console.WriteLine($"Before call: {DescribeExecutionEnvironment()}");
 
 await DownloadFileAsync("file1.txt");
 
+// Use a caller-controlled Task rather than guessing timing.
+var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+Task<string> pending = GetMessageAsync(gate.Task);
+if (pending.IsCompleted) throw new InvalidOperationException("Should still be waiting");
+Console.WriteLine("Caller: obtained Task");
+gate.SetResult();
+if (await pending != "Hello World") throw new InvalidOperationException("Unexpected result");
+
+Task<string> completed = GetMessageAsync(Task.CompletedTask);
+if (!completed.IsCompletedSuccessfully || await completed != "Hello World")
+    throw new InvalidOperationException("Unexpected synchronous completion path");
+
 // --------------------------------------------------------------
 // 2. CPU-bound operations (Task.Run)
 // --------------------------------------------------------------
@@ -75,4 +87,13 @@ string DescribeExecutionEnvironment()
 {
     var syncContext = SynchronizationContext.Current?.GetType().Name ?? "<null>";
     return $"Thread={Environment.CurrentManagedThreadId}, SyncContext={syncContext}";
+}
+
+static async Task<string> GetMessageAsync(Task wait)
+{
+    string prefix = "Hello";
+    Console.WriteLine("Method: before await");
+    await wait;
+    Console.WriteLine("Method: after await");
+    return prefix + " World";
 }

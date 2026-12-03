@@ -34,7 +34,7 @@ List<string> stringList = new List<string> { "Hello", "World" };
 // List<object> objectList = stringList;  // Compile error!
 
 Console.WriteLine("List<string> cannot be assigned to List<object>");
-Console.WriteLine("This is because List<T> is invariant.");
+Console.WriteLine("List<T> does not support variance conversions (invariant).");
 
 // --------------------------------------------------------------
 // 3. Covariance of IEnumerable<out T>
@@ -78,7 +78,7 @@ Console.WriteLine("Using IComparer<object> to sort strings:");
 Console.WriteLine($"  {string.Join(", ", list)}");
 
 // --------------------------------------------------------------
-// 6. Delegate Covariance and Contravariance
+// 6. Delegate Covariance and Contravariance (Chapter 8)
 // --------------------------------------------------------------
 Console.WriteLine("\n6. Delegate Covariance and Contravariance");
 Console.WriteLine(new string('-', 40));

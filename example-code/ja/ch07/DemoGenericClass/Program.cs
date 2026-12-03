@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 // デモ: カスタムジェネリッククラス
 
 Console.WriteLine("=== カスタムジェネリッククラス ===\n");
@@ -58,13 +60,41 @@ Console.WriteLine(new string('-', 40));
 
 int[] numbers = { 1, 2, 3, 4, 5 };
 Console.WriteLine($"Zap 前: {string.Join(", ", numbers)}");
-Zap(numbers);
+Zap<int>(numbers);
 Console.WriteLine($"Zap 後: {string.Join(", ", numbers)}");
 
 string?[] names = { "Alice", "Bob", "Charlie" };
 Console.WriteLine($"\nZap 前: {string.Join(", ", names)}");
-Zap(names);
-Console.WriteLine($"Zap 後: {string.Join(", ", names.Select(n => n ?? "(null)"))}");
+Zap<string>(names);
+foreach (string? name in names)
+    Console.WriteLine(name ?? "(null)");
+
+var scores = new MyGenericList<int>();
+scores.Add(0);
+if (GetValueOrDefault(scores, 0) != 0 ||
+    GetValueOrDefault(scores, 99) != 0 ||
+    !TryGetValue(scores, 0, out int score) || score != 0 ||
+    TryGetValue(scores, 99, out _) ||
+    !TryGetValue(strList, 0, out string? text) ||
+        text != "こんにちは" ||
+    TryGetValue(strList, 99, out string? missing) ||
+        missing is not null)
+    throw new InvalidOperationException(
+        "default または Try の結果が予想と異なります。");
+var nullableList = new MyGenericList<string?>();
+nullableList.Add(null);
+if (!TryGetValue(nullableList, 0, out var present) ||
+    present is not null)
+    throw new InvalidOperationException(
+        "取得に成功しても要素は null の場合があります。");
+foreach (int number in numbers)
+    if (number != 0)
+        throw new InvalidOperationException(
+            "整数配列がクリアされていません。");
+foreach (string? name in names)
+    if (name is not null)
+        throw new InvalidOperationException(
+            "文字列配列がクリアされていません。");
 
 Console.WriteLine("\n=== 例の終了 ===");
 
@@ -80,10 +110,23 @@ static T? GetValueOrDefault<T>(MyGenericList<T> list, int index)
     return list[index];
 }
 
-static void Zap<T>(T[] array)
+static bool TryGetValue<T>(MyGenericList<T> list, int index,
+    [MaybeNullWhen(false)] out T value)
+{
+    if (index < 0 || index >= list.Count)
+    {
+        value = default;
+        return false;
+    }
+
+    value = list[index];
+    return true;
+}
+
+static void Zap<T>(T?[] array)
 {
     for (int i = 0; i < array.Length; i++)
-        array[i] = default!;
+        array[i] = default;
 }
 
 // ============================================================
@@ -92,26 +135,15 @@ static void Zap<T>(T[] array)
 
 public class MyGenericList<T>
 {
-    private T[] _elements;
-    private int _count;
+    private readonly List<T> _elements;
 
-    public int Count => _count;
-
-    public MyGenericList(int capacity)
+    public MyGenericList(int capacity = 0)
     {
-        _elements = new T[capacity];
+        _elements = new List<T>(capacity);
     }
 
-    public void Add(T item)
-    {
-        if (_count >= _elements.Length)
-        {
-            var newArray = new T[_elements.Length * 2];
-            Array.Copy(_elements, newArray, _elements.Length);
-            _elements = newArray;
-        }
-        _elements[_count++] = item;
-    }
+    public int Count => _elements.Count;
+    public void Add(T item) => _elements.Add(item);
 
     public T this[int index]
     {

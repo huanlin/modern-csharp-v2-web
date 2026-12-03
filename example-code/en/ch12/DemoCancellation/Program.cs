@@ -10,10 +10,11 @@ cts.CancelAfter(TimeSpan.FromSeconds(3));
 
 try 
 {
-    // Pass the Token
+    // Pass the token
     await DoWorkAsync(cts.Token);
 }
-catch (OperationCanceledException)
+catch (OperationCanceledException ex)
+    when (cts.IsCancellationRequested && ex.CancellationToken == cts.Token)
 {
     Console.WriteLine("\n[Exception Caught] Operation cancelled (OperationCanceledException)");
 }
@@ -40,8 +41,8 @@ async Task DoWorkAsync(CancellationToken cancellationToken = default)
 
         Console.Write($"Progress: {i * 10}% ");
 
-        // 2. Pass the Token to underlying APIs (like Task.Delay)
-        // If cancelled, Task.Delay will also throw OperationCanceledException
+        // 2. Pass the token to underlying APIs (like Task.Delay)
+        // If canceled, Task.Delay will also throw OperationCanceledException
         await Task.Delay(1000, cancellationToken);
     }
     

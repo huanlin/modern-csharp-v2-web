@@ -45,7 +45,7 @@ static Func<int> CreateCounter()
 Console.WriteLine("\n3. for 迴圈中的閉包陷阱");
 Console.WriteLine(new string('-', 40));
 
-// ✗ 錯誤示範
+// ✘ 錯誤示範
 Console.WriteLine("錯誤示範（所有 lambda 捕獲同一個 i）：");
 var wrongActions = new List<Action>();
 for (int i = 0; i < 3; i++)
@@ -57,7 +57,7 @@ foreach (var action in wrongActions)
     action();
 Console.WriteLine("（預期 0, 1, 2）");
 
-// ✓ 正確示範 1：建立區域副本
+// ✔ 正確示範 1：建立區域副本
 Console.WriteLine("\n正確示範 1（建立區域副本）：");
 var correctActions1 = new List<Action>();
 for (int i = 0; i < 3; i++)
@@ -70,7 +70,7 @@ foreach (var action in correctActions1)
     action();
 Console.WriteLine();
 
-// ✓ 正確示範 2：使用 foreach
+// ✔ 正確示範 2：使用 foreach
 Console.WriteLine("\n正確示範 2（使用 foreach）：");
 var numbers = new[] { 0, 1, 2 };
 var correctActions2 = new List<Action>();

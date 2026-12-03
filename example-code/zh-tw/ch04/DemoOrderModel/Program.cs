@@ -51,7 +51,7 @@ public record Order(
 {
     public decimal TotalAmount => Items.Sum(item => item.TotalPrice);
 
-    // 使用 with 表達式來「修改」訂單
+    // 使用 with 運算式來「修改」訂單
     public Order AddItem(OrderItem item)
     {
         return this with { Items = Items.Add(item) };

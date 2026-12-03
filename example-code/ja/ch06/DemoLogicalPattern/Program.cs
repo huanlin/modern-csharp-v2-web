@@ -13,7 +13,8 @@ int[] percentValues = [-10, 0, 50, 100, 150];
 foreach (int n in percentValues)
 {
     bool isValid = IsValidPercent(n);
-    Console.WriteLine($"{n,4}: {(isValid ? "有効なパーセント" : "無効")} ");
+    Console.WriteLine(
+        $"{n,4}: {(isValid ? "有効なパーセント" : "無効")} ");
 }
 
 Console.WriteLine("\n桁数分類:");
@@ -43,7 +44,8 @@ string testChars = "aEiOuBcD";
 foreach (char c in testChars)
 {
     bool isVowel = IsVowel(c);
-    Console.WriteLine($"'{c}': {(isVowel ? "母音" : "母音ではない")}");
+    Console.WriteLine(
+        $"'{c}': {(isVowel ? "母音" : "母音ではない")}");
 }
 
 // --------------------------------------------------------------
@@ -73,7 +75,8 @@ foreach (object value in mixedValues)
 {
     if (value is not string)
     {
-        Console.WriteLine($"string ではない: {value} ({value.GetType().Name})");
+        Console.WriteLine(
+            $"string ではない: {value} ({value.GetType().Name})");
     }
     else
     {
@@ -109,7 +112,8 @@ foreach (int n in rangeTests)
 {
     // and は or より優先
     bool inRange = n is >= 0 and <= 50 or >= 100 and <= 150;
-    Console.WriteLine($"{n,3}: [0-50] または [100-150] に含まれる = {inRange}");
+    Console.WriteLine(
+        $"{n,3}: [0-50] または [100-150] に含まれる = {inRange}");
 }
 
 Console.WriteLine("\n=== 例の終了 ===");

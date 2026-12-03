@@ -93,8 +93,10 @@ static string GetDayType(DayOfWeek day) => day switch
 static string DescribeShape(object? shape) => shape switch
 {
     Circle c => $"円, 半径 {c.Radius}, 面積 {c.Area:F2}",
-    Rectangle r => $"長方形, {r.Width} x {r.Height}, 面積 {r.Area:F2}",
-    Triangle t => $"三角形, 底辺 {t.Base}, 高さ {t.Height}, 面積 {t.Area:F2}",
+    Rectangle r =>
+        $"長方形, {r.Width} x {r.Height}, 面積 {r.Area:F2}",
+    Triangle t =>
+        $"三角形, 底辺 {t.Base}, 高さ {t.Height}, 面積 {t.Area:F2}",
     null => "図形なし",
     _ => "未知の図形"
 };
@@ -135,7 +137,8 @@ public class Rectangle : Shape
 {
     public double Width { get; }
     public double Height { get; }
-    public Rectangle(double width, double height) => (Width, Height) = (width, height);
+    public Rectangle(double width,
+        double height) => (Width, Height) = (width, height);
     public override double Area => Width * Height;
 }
 
@@ -143,6 +146,7 @@ public class Triangle : Shape
 {
     public double Base { get; }
     public double Height { get; }
-    public Triangle(double @base, double height) => (Base, Height) = (@base, height);
+    public Triangle(double @base,
+        double height) => (Base, Height) = (@base, height);
     public override double Area => Base * Height / 2;
 }

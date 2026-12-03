@@ -24,7 +24,11 @@ if (isValid)
     Console.WriteLine("  成功：密碼符合所有規則");
 }
 
-Console.ReadKey();
+var noMessage = new ValidationPipeline<string>()
+    .AddRule(_ => (false, null))
+    .Validate("test");
+if (noMessage.isValid || noMessage.errors.Count != 0 || !isValid)
+    throw new InvalidOperationException("驗證結果不符預期。");
 
 // ============================================================
 // 輔助類別
@@ -43,15 +47,17 @@ public class ValidationPipeline<T>
 
     public (bool isValid, List<string> errors) Validate(T item)
     {
+        bool allValid = true;
         var errors = new List<string>();
 
         foreach (var validator in _validators)
         {
             var (isValid, error) = validator(item);
+            allValid &= isValid;
             if (!isValid && error != null)
                 errors.Add(error);
         }
 
-        return (errors.Count == 0, errors);
+        return (allValid, errors);
     }
 }

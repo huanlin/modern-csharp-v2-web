@@ -76,7 +76,7 @@ if (employees.TryGetNonEnumeratedCount(out int count))
 Console.WriteLine("\n5. Chunk (.NET 6): Batch Processing");
 Console.WriteLine(new string('-', 40));
 
-var chunkedEmployees = employees.Chunk(2); // Groups of 2
+var chunkedEmployees = employees.Chunk(2); // Chunks of up to 2 elements
 int chunkIndex = 1;
 foreach (var batch in chunkedEmployees)
 {
@@ -154,6 +154,28 @@ int[] scores = [85, 92, 78];
 var paired = names.Zip(scores, (n, s) => $"{n}: {s} points");
 Console.WriteLine($"  Paired results: {string.Join(", ", paired)}");
 
+
+// Check empty sequences and duplicate matches.
+int[] empty = [];
+if (empty.Any() || !empty.All(n => n > 0) || empty.Sum() != 0 ||
+    empty.FirstOrDefault() != 0 || empty.SingleOrDefault() != 0)
+    throw new InvalidOperationException("Unexpected empty sequence result.");
+bool rejected = false;
+try { new[] { 1, 2 }.SingleOrDefault(); }
+catch (InvalidOperationException) { rejected = true; }
+if (!rejected)
+    throw new InvalidOperationException("SingleOrDefault must reject multiple matches.");
+
+var counts = employees.GroupBy(e => e.Department)
+    .ToDictionary(g => g.Key, g => g.Count());
+var totals = employees.GroupBy(e => e.Department)
+    .ToDictionary(g => g.Key, g => g.Sum(e => e.Salary));
+foreach (var (dept, countByDept) in employees.CountBy(e => e.Department))
+    if (counts[dept] != countByDept)
+        throw new InvalidOperationException("Unexpected CountBy result.");
+foreach (var (dept, total) in totalSalaryByDept)
+    if (totals[dept] != total)
+        throw new InvalidOperationException("Unexpected AggregateBy result.");
 
 Console.WriteLine("\n=== Example End ===");
 

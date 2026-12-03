@@ -1,58 +1,35 @@
-// デモ: ArrayPool<T> の利用
 using System.Buffers;
 using System.Text;
 
-Console.WriteLine("=== ArrayPool<T> 高性能配列共有 ===\n");
-
-// --------------------------------------------------------------
-// 1. ArrayPool 利用パターン
-// --------------------------------------------------------------
-Console.WriteLine("1. Rent/Return パターン");
-Console.WriteLine(new string('-', 40));
-
-// ストリーム読み込みをシミュレーション
-byte[] sampleData = Encoding.UTF8.GetBytes("こんにちは ArrayPool! これはテスト文字列です。");
+// UTF-8 の任意の分割をデコードせずバイト数を数える。
+byte[] sampleData = Encoding.UTF8.GetBytes("Hello ArrayPool! 日本語");
 using var stream = new MemoryStream(sampleData);
+int total = ProcessStream(stream);
+if (total != sampleData.Length)
+    throw new InvalidOperationException(
+        "ストリーム全体を読み取っていません");
+Console.WriteLine($"読み取り合計: {total} bytes");
 
-ProcessStream(stream);
-
-
-Console.WriteLine("\n=== 例の終了 ===");
-
-
-static void ProcessStream(Stream stream)
+static int ProcessStream(Stream stream)
 {
-    // 1. Rent: 実際に返る長さは要求した 16 より大きい場合がある（Pool 実装次第）
-    int bufferSize = 16;
-    byte[] buffer = ArrayPool<byte>.Shared.Rent(bufferSize);
-    
-    Console.WriteLine($"要求サイズ {bufferSize} バイト, 実際に取得: {buffer.Length} バイト");
-    
+    const int requestedSize = 16;
+    byte[] buffer = ArrayPool<byte>.Shared.Rent(requestedSize);
+    int total = 0;
     try
     {
-        // 2. Use: 読み込みは元の要求サイズを基準に行う
-        // バッファには前回利用時のデータが残っている可能性があり、実際の容量は要求値より大きいこともある
-        int bytesRead = stream.Read(buffer, 0, bufferSize);
-        
-        // Span に変換して有効データのみ処理
-        ReadOnlySpan<byte> span = buffer.AsSpan(0, bytesRead);
-        
-        string content = Encoding.UTF8.GetString(span);
-        Console.WriteLine($"読み取り内容: \"{content}\"");
-        
-        // さらに読み込みを継続
-        while ((bytesRead = stream.Read(buffer, 0, bufferSize)) > 0)
+        int bytesRead;
+        while (
+            (bytesRead = stream.Read(buffer, 0, requestedSize)) > 0)
         {
-             span = buffer.AsSpan(0, bytesRead);
-             content = Encoding.UTF8.GetString(span);
-             Console.WriteLine($"読み取り内容: \"{content}\"");
+            ReadOnlySpan<byte> chunk = buffer.AsSpan(0, bytesRead);
+            Console.WriteLine(
+                $"今回の読み取り: {chunk.Length} bytes");
+            total += chunk.Length;
         }
+        return total;
     }
     finally
     {
-        // 3. Return: 必ず finally で返却
-        // 返却後はそのバッファを使わないこと
         ArrayPool<byte>.Shared.Return(buffer);
-        Console.WriteLine("バッファを返却しました");
     }
 }

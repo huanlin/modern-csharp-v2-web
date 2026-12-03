@@ -1,4 +1,4 @@
-// Demo: with expression: non-destructive mutation
+// Demo: with expression: nondestructive mutation
 
 Console.WriteLine("=== with Expression Basic Usage ===");
 var alice = new Person("Alice", 30);
@@ -20,7 +20,7 @@ Console.WriteLine($"p1.CachedValue: {p1.CachedValue}");  // Calculated
 Console.WriteLine($"p1.CachedValue: {p1.CachedValue}");  // Uses cache
 
 var p2 = p1 with { Age = 31 };
-Console.WriteLine($"p2.CachedValue: {p2.CachedValue}");  // Re-calculated (because cache was not copied)
+Console.WriteLine($"p2.CachedValue: {p2.CachedValue}");  // Recalculated (because cache was not copied)
 
 public record Person(string Name, int Age);
 
@@ -42,7 +42,7 @@ public record PersonWithCache(string Name, int Age)
     {
         Name = original.Name;
         Age = original.Age;
-        // Purposefully do not copy _cachedValue, making it re-calculate
+        // Intentionally omit _cachedValue so it is recalculated on demand
         _cachedValue = null;
     }
 }

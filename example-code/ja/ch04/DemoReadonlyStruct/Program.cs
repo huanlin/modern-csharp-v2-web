@@ -29,7 +29,8 @@ readonly struct Money
     public Money Add(Money other)
     {
         if (Currency != other.Currency)
-            throw new InvalidOperationException("異なる通貨は加算できません");
+            throw new InvalidOperationException(
+                "異なる通貨は加算できません");
 
         return new Money(Amount + other.Amount, Currency);
     }

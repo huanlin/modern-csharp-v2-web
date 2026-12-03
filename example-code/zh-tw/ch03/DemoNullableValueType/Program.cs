@@ -6,7 +6,7 @@ int? anotherNullable = 25;
 
 Console.WriteLine("=== 3.2 可為 Null 的實值型別 ===\n");
 
-// 賦值與取值
+// 指派與取值
 Console.WriteLine("【賦值與取值】");
 Console.WriteLine($"nullableInt = {nullableInt?.ToString() ?? "null"}");
 Console.WriteLine($"anotherNullable = {anotherNullable}");
@@ -35,15 +35,15 @@ else
     Console.WriteLine("score 沒有值（使用 HasValue 檢查）");
 }
 
-// 與非 Nullable 型別的互操作
+// 與非 Nullable 型別的互通
 Console.WriteLine("\n【與非 Nullable 型別的互操作】");
 int i = 10;
-int? j = i;  // ✓ 隱含轉換
+int? j = i;  // ✔ 隱含轉換
 Console.WriteLine($"int i = {i} → int? j = {j}");
 
 int? x = 10;
-// int y = x;        // ✗ 編譯錯誤！
-int z = (int)x;      // ✓ 明確轉換，但若 x 為 null 會在執行時拋出異常
+// int y = x;        // ✘ 編譯錯誤！
+int z = (int)x;      // ✔ 明確轉換，但若 x 為 null 會在執行時拋出例外
 Console.WriteLine($"int? x = {x} → int z = {z}（明確轉換）");
 
 // Null 傳播運算

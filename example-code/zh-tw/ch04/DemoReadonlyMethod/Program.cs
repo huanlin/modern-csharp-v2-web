@@ -11,7 +11,11 @@ struct Point
     public readonly void PrintInfo()
     {
         Console.WriteLine($"Point: ({X}, {Y})");
-        LogState(); // 這裡會出現 CS8656
+        // 刻意保留防禦性複製，僅在這一行抑制教學用警告。
+        // 移除下列 pragma 指示詞，即可觀察 CS8656。
+#pragma warning disable CS8656
+        LogState();
+#pragma warning restore CS8656
     }
 
     private void LogState()

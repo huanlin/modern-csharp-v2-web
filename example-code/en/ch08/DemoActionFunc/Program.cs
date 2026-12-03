@@ -56,12 +56,12 @@ Console.WriteLine(new string('-', 40));
 var items = new[] { "apple", "BANANA", "Cherry", "date" };
 Console.WriteLine($"Test Data: {string.Join(", ", items)}");
 
-// Configuration 1: Process strings containing uppercase letters
+// Configuration 1: Process strings starting with B
 var processor1 = new DataProcessor(
-    shouldProcess: s => s.Any(char.IsUpper),
-    onProcessed: s => Console.WriteLine($"  Processing item containing uppercase letters: {s}")
+    shouldProcess: s => s.StartsWith("B", StringComparison.Ordinal),
+    onProcessed: s => Console.WriteLine($"  Processing item starting with B: {s}")
 );
-Console.WriteLine("\nProcessing items containing uppercase letters:");
+Console.WriteLine("\nProcessing items starting with B:");
 processor1.Process(items);
 
 // Configuration 2: Process strings with length greater than 5

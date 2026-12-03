@@ -58,7 +58,7 @@ foreach (Passenger passenger in passengers)
 }
 
 // --------------------------------------------------------------
-// 3. 巢狀 Switch 表達式
+// 3. 巢狀 switch 運算式
 // --------------------------------------------------------------
 Console.WriteLine("\n3. 巢狀 Switch 表達式");
 Console.WriteLine(new string('-', 50));

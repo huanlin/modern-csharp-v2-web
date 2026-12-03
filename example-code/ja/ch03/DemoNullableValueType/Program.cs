@@ -8,14 +8,15 @@ Console.WriteLine("=== 3.2 Null 許容値型 ===\n");
 
 // 代入と取得
 Console.WriteLine("[代入と取得]");
-Console.WriteLine($"nullableInt = {nullableInt?.ToString() ?? "null"}");
+Console.WriteLine(
+    $"nullableInt = {nullableInt?.ToString() ?? "null"}");
 Console.WriteLine($"anotherNullable = {anotherNullable}");
 
 // 値があるかどうかの判定
 Console.WriteLine("\n[値があるかどうかの判定]");
 int? score = null;
 
-// 方法1: 比較演算子
+// 方法 1: 比較演算子
 if (score != null)
 {
     Console.WriteLine($"score（!= null）: {score}");
@@ -25,7 +26,7 @@ else
     Console.WriteLine("score は null（!= null で判定）");
 }
 
-// 方法2: HasValue プロパティ（より明示的）
+// 方法 2: HasValue プロパティ（より明示的）
 if (score.HasValue)
 {
     Console.WriteLine($"score（HasValue）: {score.Value}");
@@ -38,12 +39,12 @@ else
 // 非 Nullable 型との相互運用
 Console.WriteLine("\n[非 Nullable 型との相互運用]");
 int i = 10;
-int? j = i;  // ✓ 暗黙変換
+int? j = i;  // ✔ 暗黙変換
 Console.WriteLine($"int i = {i} → int? j = {j}");
 
 int? x = 10;
-// int y = x;        // ✗ コンパイルエラー
-int z = (int)x;      // ✓ 明示変換（x が null だと実行時例外）
+// int y = x;        // ✘ コンパイルエラー
+int z = (int)x;      // ✔ 明示変換（x が null だと実行時例外）
 Console.WriteLine($"int? x = {x} → int z = {z}（明示変換）");
 
 // null 伝播演算

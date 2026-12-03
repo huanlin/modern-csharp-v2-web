@@ -2,12 +2,12 @@
 // This example only demonstrates how delegates decouple execution flow from the actual operation; failure is simulated by the caller.
 // Before production use, verify retryable errors and operation idempotency, and design delays, timeouts, and cancellation.
 // Those strategies are not implemented here; catch (Exception) is used solely to catch simulated failures.
-// See Chapter 9 of the book and https://learn.microsoft.com/azure/architecture/patterns/retry
+// See Chapter 8, Section 8.4, and https://learn.microsoft.com/azure/architecture/patterns/retry
 
 Console.WriteLine("Case 4: Operation Executor with Retries");
 Console.WriteLine(new string('-', 40));
 
-var executor = new RetryExecutor(maxRetries: 3);
+var executor = new RetryExecutor(maxAttempts: 3);
 
 int attempt = 0;
 executor.Execute(() =>
@@ -19,7 +19,8 @@ executor.Execute(() =>
     Console.WriteLine("  Operation succeeded!");
 });
 
-Console.ReadKey();
+if (!Console.IsInputRedirected)
+    Console.ReadKey();
 
 // ============================================================
 // Helper Classes
@@ -28,16 +29,17 @@ Console.ReadKey();
 // Retry Executor
 public class RetryExecutor
 {
-    private readonly int _maxRetries;
+    private readonly int _maxAttempts;
 
-    public RetryExecutor(int maxRetries)
+    public RetryExecutor(int maxAttempts)
     {
-        _maxRetries = maxRetries;
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxAttempts);
+        _maxAttempts = maxAttempts;
     }
 
     public void Execute(Action action)
     {
-        for (int i = 0; i < _maxRetries; i++)
+        for (int i = 0; i < _maxAttempts; i++)
         {
             try
             {
@@ -46,7 +48,7 @@ public class RetryExecutor
             }
             catch (Exception)
             {
-                if (i == _maxRetries - 1)
+                if (i == _maxAttempts - 1)
                     throw;
             }
         }

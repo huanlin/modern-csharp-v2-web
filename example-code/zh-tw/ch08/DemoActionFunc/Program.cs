@@ -56,12 +56,12 @@ Console.WriteLine(new string('-', 40));
 var items = new[] { "apple", "BANANA", "Cherry", "date" };
 Console.WriteLine($"測試資料：{string.Join(", ", items)}");
 
-// 配置 1：處理包含大寫字母的字串
+// 配置 1：處理以 B 開頭的字串
 var processor1 = new DataProcessor(
-    shouldProcess: s => s.Any(char.IsUpper),
-    onProcessed: s => Console.WriteLine($"  處理包含大寫字母的項目: {s}")
+    shouldProcess: s => s.StartsWith("B", StringComparison.Ordinal),
+    onProcessed: s => Console.WriteLine($"  處理以 B 開頭的項目: {s}")
 );
-Console.WriteLine("\n處理包含大寫字母的項目：");
+Console.WriteLine("\n處理以 B 開頭的項目：");
 processor1.Process(items);
 
 // 配置 2：處理長度大於 5 的字串
@@ -73,12 +73,12 @@ Console.WriteLine("\n處理長度 > 5 的項目：");
 processor2.Process(items);
 
 // --------------------------------------------------------------
-// 4. 泛型委派的協變與逆變
+// 4. 泛型委派的共變與逆變
 // --------------------------------------------------------------
 Console.WriteLine("\n4. 泛型委派的協變與逆變");
 Console.WriteLine(new string('-', 40));
 
-// 協變範例（Func 的 TResult 是 out）
+// 共變範例（Func 的 TResult 是 out）
 Func<string> getString = () => "hello";
 Func<object> getObject = getString;  // 合法：string 可轉為 object
 Console.WriteLine($"協變：getObject() = {getObject()}");

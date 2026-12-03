@@ -1,9 +1,9 @@
-// 示範 Switch 表達式
+// 示範 switch 運算式
 
 Console.WriteLine("=== Switch 表達式範例 ===\n");
 
 // --------------------------------------------------------------
-// 1. 基本 Switch 表達式
+// 1. 基本 switch 運算式
 // --------------------------------------------------------------
 Console.WriteLine("1. 基本 Switch 表達式");
 Console.WriteLine(new string('-', 40));
@@ -25,7 +25,7 @@ catch (ArgumentException ex)
 }
 
 // --------------------------------------------------------------
-// 2. 型別模式在 Switch 表達式中
+// 2. 型別模式在 switch 運算式中
 // --------------------------------------------------------------
 Console.WriteLine("\n2. 型別模式在 Switch 表達式中");
 Console.WriteLine(new string('-', 40));
@@ -44,7 +44,7 @@ foreach (object? shape in shapes)
 }
 
 // --------------------------------------------------------------
-// 3. 使用 when 子句添加條件
+// 3. 使用 when 子句加入條件
 // --------------------------------------------------------------
 Console.WriteLine("\n3. 使用 when 子句添加條件");
 Console.WriteLine(new string('-', 40));
@@ -79,7 +79,7 @@ foreach (Shape s in allShapes)
 Console.WriteLine("\n=== 範例結束 ===");
 
 // ============================================================
-// Switch 表達式方法
+// switch 運算式方法
 // ============================================================
 
 static string GetDayType(DayOfWeek day) => day switch

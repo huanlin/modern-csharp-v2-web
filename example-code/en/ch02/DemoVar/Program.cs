@@ -1,4 +1,4 @@
-// Demo: var implicit typed variables
+// Demo: Implicitly typed variables with var
 
 // Basic usage: compiler infers the type
 int i = 10;

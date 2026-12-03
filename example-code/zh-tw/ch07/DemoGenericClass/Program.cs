@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 // 示範自訂泛型類別
 
 Console.WriteLine("=== 自訂泛型類別 ===\n");
@@ -58,13 +60,31 @@ Console.WriteLine(new string('-', 40));
 
 int[] numbers = { 1, 2, 3, 4, 5 };
 Console.WriteLine($"清空前：{string.Join(", ", numbers)}");
-Zap(numbers);  // 全部變成 0
+Zap<int>(numbers);  // 全部變成 0
 Console.WriteLine($"清空後：{string.Join(", ", numbers)}");
 
 string?[] names = { "Alice", "Bob", "Charlie" };
 Console.WriteLine($"\n清空前：{string.Join(", ", names)}");
-Zap(names);  // 全部變成 null
-Console.WriteLine($"清空後：{string.Join(", ", names.Select(n => n ?? "(null)"))}");
+Zap<string>(names);  // 全部變成 null
+foreach (string? name in names)
+    Console.WriteLine(name ?? "(null)");
+
+var scores = new MyGenericList<int>();
+scores.Add(0);
+if (GetValueOrDefault(scores, 0) != 0 || GetValueOrDefault(scores, 99) != 0 ||
+    !TryGetValue(scores, 0, out int score) || score != 0 ||
+    TryGetValue(scores, 99, out _) ||
+    !TryGetValue(strList, 0, out string? text) || text != "Hello" ||
+    TryGetValue(strList, 99, out string? missing) || missing is not null)
+    throw new InvalidOperationException("default 與 Try 模式的結果不符預期。");
+var nullableList = new MyGenericList<string?>();
+nullableList.Add(null);
+if (!TryGetValue(nullableList, 0, out var present) || present is not null)
+    throw new InvalidOperationException("成功取得的元素可以是 null。");
+foreach (int number in numbers)
+    if (number != 0) throw new InvalidOperationException("整數陣列未清空。");
+foreach (string? name in names)
+    if (name is not null) throw new InvalidOperationException("字串陣列未清空。");
 
 Console.WriteLine("\n=== 範例結束 ===");
 
@@ -75,15 +95,28 @@ Console.WriteLine("\n=== 範例結束 ===");
 static T? GetValueOrDefault<T>(MyGenericList<T> list, int index)
 {
     if (index < 0 || index >= list.Count)
-        return default;  // C# 7.1+ 可省略 default(T)
+        return default;
 
     return list[index];
 }
 
-static void Zap<T>(T[] array)
+static bool TryGetValue<T>(MyGenericList<T> list, int index,
+    [MaybeNullWhen(false)] out T value)
+{
+    if (index < 0 || index >= list.Count)
+    {
+        value = default;
+        return false;
+    }
+
+    value = list[index];
+    return true;
+}
+
+static void Zap<T>(T?[] array)
 {
     for (int i = 0; i < array.Length; i++)
-        array[i] = default!;  // 將每個元素設為預設值
+        array[i] = default;
 }
 
 // ============================================================
@@ -92,28 +125,15 @@ static void Zap<T>(T[] array)
 
 public class MyGenericList<T>
 {
-    private T[] _elements;
-    private int _count;
+    private readonly List<T> _elements;
 
-    public int Count => _count;
-
-    public MyGenericList(int capacity)
+    public MyGenericList(int capacity = 0)
     {
-        _elements = new T[capacity];  // 在建構式中使用 T
+        _elements = new List<T>(capacity);
     }
 
-    public void Add(T item)
-    {
-        if (_count >= _elements.Length)
-        {
-            // 擴充容量
-            int newCapacity = _elements.Length == 0 ? 4 : _elements.Length * 2;
-            var newArray = new T[newCapacity];
-            Array.Copy(_elements, newArray, _elements.Length);
-            _elements = newArray;
-        }
-        _elements[_count++] = item;
-    }
+    public int Count => _elements.Count;
+    public void Add(T item) => _elements.Add(item);
 
     public T this[int index]
     {

@@ -3,7 +3,7 @@
 Console.WriteLine("=== ラムダ式の例 ===\n");
 
 // --------------------------------------------------------------
-// 1. 式ラムダと文ラムダ
+// 1. 式ラムダとステートメントラムダ
 // --------------------------------------------------------------
 Console.WriteLine("1. 式ラムダと文ラムダ");
 Console.WriteLine(new string('-', 40));
@@ -24,19 +24,21 @@ Console.WriteLine($"文ラムダ: square2(5) = {square2(5)}");
 Console.WriteLine("\n2. 型推論と簡略化");
 Console.WriteLine(new string('-', 40));
 
-Func<string, bool> predicate1 = (string s) => { return s.Length > 5; };
+Func<string,
+    bool> predicate1 = (string s) => { return s.Length > 5; };
 Func<string, bool> predicate2 = (s) => { return s.Length > 5; };
 Func<string, bool> predicate3 = s => { return s.Length > 5; };
 Func<string, bool> predicate4 = s => s.Length > 5;
 
-Console.WriteLine($"predicate4(\"こんにちは\") = {predicate4("こんにちは")}");
+Console.WriteLine(
+    $"predicate4(\"こんにちは\") = {predicate4("こんにちは")}");
 Console.WriteLine($"predicate4(\"やあ\") = {predicate4("やあ")}");
 
 Func<int> getRandom = () => Random.Shared.Next();
 Console.WriteLine($"getRandom() = {getRandom()}");
 
 // --------------------------------------------------------------
-// 3. ラムダ既定引数（C# 12）
+// 3. ラムダ式のパラメーターの既定値（C# 12）
 // --------------------------------------------------------------
 Console.WriteLine("\n3. ラムダ既定引数（C# 12）");
 Console.WriteLine(new string('-', 40));
@@ -46,7 +48,8 @@ var greeting = (string name = "世界") => $"こんにちは、{name}!";
 Console.WriteLine(greeting("Alice"));
 Console.WriteLine(greeting());
 
-var format = (string text, bool uppercase = false, string prefix = "") =>
+var format = (string text, bool uppercase = false,
+    string prefix = "") =>
 {
     var result = prefix + text;
     return uppercase ? result.ToUpper() : result;
@@ -83,14 +86,15 @@ Console.WriteLine($"static ラムダ: doubler(5) = {doubler(5)}");
 Console.WriteLine("static ラムダは意図しないクロージャーを防げる。");
 
 // --------------------------------------------------------------
-// 6. ラムダとローカルメソッドの使い分け
+// 6. ラムダとローカル関数の使い分け
 // --------------------------------------------------------------
 Console.WriteLine("\n6. ラムダとローカルメソッドの使い分け");
 Console.WriteLine(new string('-', 40));
 
 var numbers = new[] { 1, 2, 3, 4, 5 };
 var evens = numbers.Where(x => x % 2 == 0);
-Console.WriteLine($"偶数（LINQ + ラムダ）: {string.Join(", ", evens)}");
+Console.WriteLine(
+    $"偶数（LINQ + ラムダ）: {string.Join(", ", evens)}");
 
 int Factorial(int n)
 {

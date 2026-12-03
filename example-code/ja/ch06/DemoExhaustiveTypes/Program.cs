@@ -27,8 +27,10 @@ static string GetStatusText(OrderState state) => state switch
 {
     Pending => "支払い待ち",
     Paid paid => $"{paid.PaidAt:yyyy-MM-dd} に支払い済み",
-    Shipped shipped => $"発送済み、追跡番号: {shipped.TrackingNumber}",
-    Cancelled cancelled => $"注文をキャンセルしました（理由: {cancelled.Reason}）"
+    Shipped shipped =>
+        $"発送済み、追跡番号: {shipped.TrackingNumber}",
+    Cancelled cancelled =>
+        $"注文をキャンセルしました（理由: {cancelled.Reason}）"
 };
 
 static decimal CalculateFee(PaymentMethod payment) => payment switch
@@ -42,11 +44,12 @@ public closed record class OrderState;
 
 public sealed record class Pending : OrderState;
 public sealed record class Paid(DateTime PaidAt) : OrderState;
-public sealed record class Shipped(string TrackingNumber) : OrderState;
+public sealed record class Shipped(
+    string TrackingNumber) : OrderState;
 public sealed record class Cancelled(string Reason) : OrderState;
 
-public record class Cash;
-public record class CreditCard;
-public record class BankTransfer;
+public sealed record class Cash;
+public sealed record class CreditCard;
+public sealed record class BankTransfer;
 
 public union PaymentMethod(Cash, CreditCard, BankTransfer);

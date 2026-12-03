@@ -9,7 +9,8 @@ Console.WriteLine("1. 基本的な匿名破棄");
 Console.WriteLine(new string('-', 40));
 
 Console.WriteLine("アクション実行前...");
-using (Disposable.Create(() => Console.WriteLine("クリーンアップ: 実行完了")))
+using (Disposable.Create(
+    () => Console.WriteLine("クリーンアップ: 実行完了")))
 {
     Console.WriteLine("  実行中...");
 }
@@ -22,6 +23,10 @@ Console.WriteLine("2. イベントマネージャーの例");
 Console.WriteLine(new string('-', 40));
 
 var eventManager = new EventManager();
+int received = 0;
+eventManager.Changed += (_, _) => received++;
+eventManager.Changed += (_, _) =>
+    Console.WriteLine("  Changed 通知を受信");
 
 Console.WriteLine("通常のイベント発火:");
 eventManager.RaiseEvent("イベント 1");
@@ -98,7 +103,8 @@ Console.WriteLine(new string('-', 40));
 
 try
 {
-    using (Disposable.Create(() => Console.WriteLine("  例外時でもクリーンアップ実行")))
+    using (Disposable.Create(
+        () => Console.WriteLine("  例外時でもクリーンアップ実行")))
     {
         Console.WriteLine("  例外を送出します...");
         throw new InvalidOperationException("テスト例外");
@@ -108,6 +114,26 @@ catch (InvalidOperationException)
 {
     Console.WriteLine("  例外を捕捉");
 }
+
+if (received != 4)
+    throw new InvalidOperationException(
+        "通知の停止または再開の結果が予想と異なります。");
+
+int cleanupCalls = 0;
+Disposable? failing = null;
+failing = Disposable.Create(() =>
+{
+    cleanupCalls++;
+    failing!.Dispose(); // 再入時に処理を繰り返さない
+    throw new InvalidOperationException("テスト用クリーンアップ失敗");
+});
+try { failing.Dispose(); }
+catch (InvalidOperationException ex)
+    when (ex.Message == "テスト用クリーンアップ失敗") { }
+failing.Dispose();
+if (cleanupCalls != 1)
+    throw new InvalidOperationException(
+        "クリーンアップを繰り返してはいけません。");
 
 Console.WriteLine("\n=== 例の終了 ===");
 
@@ -119,22 +145,28 @@ Console.WriteLine("\n=== 例の終了 ===");
 /// 匿名 IDisposable の汎用実装
 /// デリゲートでクリーンアップ処理を定義できる
 /// </summary>
-public class Disposable : IDisposable
+public sealed class Disposable : IDisposable
 {
     private Action? _onDispose;
 
     public static Disposable Create(Action onDispose)
-        => new Disposable(onDispose);
+    {
+        ArgumentNullException.ThrowIfNull(onDispose);
+        return new Disposable(onDispose);
+    }
 
-    public static readonly Disposable Empty = new Disposable(() => { });
+    public static readonly Disposable Empty =
+        new Disposable(() => { });
 
     private Disposable(Action onDispose)
         => _onDispose = onDispose;
 
     public void Dispose()
     {
-        _onDispose?.Invoke();
-        _onDispose = null;  // 多重実行防止
+        var action = _onDispose;
+        _onDispose =
+            null;  // 再入や例外後の再実行を防ぐため、先にクリア
+        action?.Invoke();
     }
 }
 
@@ -148,16 +180,13 @@ public class Disposable : IDisposable
 public class EventManager
 {
     private int _suspendCount = 0;
+    public event EventHandler? Changed;
 
     public IDisposable SuspendEvents()
     {
+        var scope = Disposable.Create(() => _suspendCount--);
         _suspendCount++;
-        Console.WriteLine($"  イベント停止（レベル {_suspendCount}）");
-        return Disposable.Create(() =>
-        {
-            _suspendCount--;
-            Console.WriteLine($"  イベント再開（レベル {_suspendCount}）");
-        });
+        return scope;
     }
 
     public void RaiseEvent(string eventName)
@@ -165,6 +194,7 @@ public class EventManager
         if (_suspendCount == 0)
         {
             Console.WriteLine($"  イベント発火: {eventName}");
+            Changed?.Invoke(this, EventArgs.Empty);
         }
         else
         {

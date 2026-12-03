@@ -26,7 +26,7 @@ demo.Method1(42);
 demo.Method2("hello");
 demo.Method3("shadowed T");
 
-Console.WriteLine("\n4. Generic extension methods");
+Console.WriteLine("\n4. Generic extension methods (Chapter 11)");
 Console.WriteLine(new string('-', 40));
 
 var numbers = new List<int> { 1, 2, 3 };

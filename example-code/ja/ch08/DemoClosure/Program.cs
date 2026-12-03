@@ -116,9 +116,12 @@ Console.WriteLine($"母音除去後: \"{string.Concat(query)}\"");
 Console.WriteLine("\n6. コンパイラがクロージャーをどう扱うか");
 Console.WriteLine(new string('-', 40));
 
-Console.WriteLine("ラムダが外部変数をキャプチャすると、コンパイラは:");
-Console.WriteLine("  1. 変数保持用の隠れクラス（DisplayClass）を生成");
+Console.WriteLine(
+    "ラムダが外部変数をキャプチャすると、コンパイラは:");
+Console.WriteLine(
+    "  1. 変数保持用の隠れクラス（DisplayClass）を生成");
 Console.WriteLine("  2. ラムダをそのクラスのメソッドへ変換");
-Console.WriteLine("  3. 元変数へのアクセスをクラスフィールドアクセスへ置換");
+Console.WriteLine(
+    "  3. 元変数へのアクセスをクラスフィールドアクセスへ置換");
 
 Console.WriteLine("\n=== 例の終了 ===\n");

@@ -56,7 +56,8 @@ Console.WriteLine("\n=== 例の終了 ===");
 
 static void ProcessName(string? name)
 {
-    if (name is string validName && !string.IsNullOrWhiteSpace(validName))
+    if (name is string validName &&
+        !string.IsNullOrWhiteSpace(validName))
     {
         // validName は非 null と判定される
         Console.WriteLine($"名前: {validName.Trim()}, 長さ: {validName.Trim().Length}");

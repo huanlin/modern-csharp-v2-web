@@ -1,46 +1,128 @@
-// Demonstrating C# 15 labeled jump statements (labeled break and continue)
-
-Console.WriteLine("=== C# 15 Labeled break and continue Demo ===\n");
+// C# 15 labeled break and continue
 
 Cell[,] grid = {
-    { new(IsObstacle: false), new(IsObstacle: true),  new(IsObstacle: false) }, // Row 0 contains an obstacle
-    { new(IsObstacle: false), new(IsTarget: true),    new(IsObstacle: false) }, // Row 1 contains the target
-    { new(IsObstacle: false), new(IsObstacle: false), new(IsObstacle: false) },
+    { new(), new(IsObstacle: true), new(IsTarget: true) },
+    { new(), new(IsTarget: true), new() },
+    { new(), new(), new() },
 };
 
-int rows = grid.GetLength(0);
-int cols = grid.GetLength(1);
-(int Row, int Col)? targetPosition = null;
+var flagResult = FindWithFlag(grid);
+var gotoResult = FindWithGoto(grid);
+var labeledResult = FindWithLabeledBreak(grid);
 
-searchLoop: for (int r = 0; r < rows; r++)
+Console.WriteLine($"Flag: {flagResult}");
+Console.WriteLine($"goto: {gotoResult}");
+Console.WriteLine($"labeled break: {labeledResult}");
+
+// Without obstacles, all three methods should find (0, 2).
+if (flagResult != (0, 2) || gotoResult != flagResult ||
+    labeledResult != flagResult)
+    throw new InvalidOperationException(
+        "Unexpected results from the three search methods.");
+
+// Add the rule to skip a row on encountering an obstacle.
+Console.WriteLine("With the obstacle rule:");
+var obstacleResult = FindSkippingObstacles(grid);
+Console.WriteLine($"labeled continue / break: {obstacleResult}");
+if (obstacleResult != (1, 1))
+    throw new InvalidOperationException(
+        "Unexpected result with the obstacle rule.");
+
+// Check the case where no target is found.
+Cell[,] emptyGrid = { { new(), new() } };
+if (FindWithFlag(emptyGrid) != null ||
+    FindWithGoto(emptyGrid) != null ||
+    FindWithLabeledBreak(emptyGrid) != null ||
+    FindSkippingObstacles(emptyGrid) != null)
+    throw new InvalidOperationException(
+        "Expected null when no target is found.");
+
+static (int Row, int Col)? FindWithFlag(Cell[,] grid)
 {
-    for (int c = 0; c < cols; c++)
+    int rows = grid.GetLength(0);
+    int cols = grid.GetLength(1);
+    bool found = false;
+    (int Row, int Col)? targetPosition = null;
+    for (int r = 0; r < rows; r++)
     {
-        if (grid[r, c].IsObstacle)
+        for (int c = 0; c < cols; c++)
         {
-            Console.WriteLine($"Obstacle encountered at ({r}, {c}). Skipping remainder of this row.");
-            continue searchLoop; // (1) Skip remaining cells in this row and advance to next outer loop iteration
+            if (grid[r, c].IsTarget)
+            {
+                targetPosition = (r, c);
+                found = true;
+                break; // Exits only the inner loop
+            }
         }
+        if (found)
+            break; // The outer loop must check the flag
+    }
+    return targetPosition;
+}
 
-        Console.WriteLine($"Scanning cell ({r}, {c})...");
-
-        if (grid[r, c].IsTarget)
+static (int Row, int Col)? FindWithGoto(Cell[,] grid)
+{
+    int rows = grid.GetLength(0);
+    int cols = grid.GetLength(1);
+    (int Row, int Col)? targetPosition = null;
+    for (int r = 0; r < rows; r++)
+    {
+        for (int c = 0; c < cols; c++)
         {
-            Console.WriteLine($"Target found at ({r}, {c})!");
-            targetPosition = (r, c);
-            break searchLoop;    // (2) Break out of the entire searchLoop outer loop
+            if (grid[r, c].IsTarget)
+            {
+                targetPosition = (r, c);
+                goto SearchDone;
+            }
         }
     }
+    SearchDone:
+    // Search complete; return the result.
+    return targetPosition;
 }
 
-if (targetPosition is { } pos)
+static (int Row, int Col)? FindWithLabeledBreak(Cell[,] grid)
 {
-    Console.WriteLine($"\nSearch completed. Target position: ({pos.Row}, {pos.Col})");
+    int rows = grid.GetLength(0);
+    int cols = grid.GetLength(1);
+    (int Row, int Col)? targetPosition = null;
+    searchLoop: for (int r = 0; r < rows; r++)
+    {
+        for (int c = 0; c < cols; c++)
+        {
+            if (grid[r, c].IsTarget)
+            {
+                targetPosition = (r, c);
+                break searchLoop;
+            }
+        }
+    }
+    return targetPosition;
 }
-else
+
+static (int Row, int Col)? FindSkippingObstacles(Cell[,] grid)
 {
-    Console.WriteLine("\nTarget not found.");
+    int rows = grid.GetLength(0);
+    int cols = grid.GetLength(1);
+    (int Row, int Col)? targetPosition = null;
+    searchLoop: for (int r = 0; r < rows; r++)
+    {
+        for (int c = 0; c < cols; c++)
+        {
+            if (grid[r, c].IsObstacle)
+                continue searchLoop;
+
+            if (grid[r, c].IsTarget)
+            {
+                targetPosition = (r, c);
+                break searchLoop;
+            }
+        }
+
+        Console.WriteLine($"Row {r} was fully scanned");
+    }
+    return targetPosition;
 }
 
-public readonly record struct Cell(bool IsObstacle = false, bool IsTarget = false);
-
+public readonly record struct Cell(
+    bool IsObstacle = false, bool IsTarget = false);

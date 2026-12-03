@@ -1,6 +1,6 @@
-// デモ: Tuple 分解とカスタム型分解
+// デモ: タプルとカスタム型の分解
 
-// Tuple の分解
+// タプルの分解
 var personTuple = ("Alice", 30);
 (string name, int age) = personTuple;
 Console.WriteLine($"分解結果: 名前={name}, 年齢={age}");
@@ -9,7 +9,7 @@ Console.WriteLine($"分解結果: 名前={name}, 年齢={age}");
 var (lat, lon) = GetCoordinates("Taipei 101");
 Console.WriteLine($"var 分解: 緯度={lat}, 経度={lon}");
 
-// 破棄変数
+// 破棄（discard）
 var (latitude, _) = GetCoordinates("Taipei 101");
 Console.WriteLine($"緯度のみ: {latitude}");
 
@@ -21,13 +21,15 @@ var personObj = new Person
     Email = "bob@example.com"
 };
 
-// 引数2個版 Deconstruct
+// 2 つのパラメーターを持つ Deconstruct
 var (pName, birthday) = personObj;
-Console.WriteLine($"\nPerson 分解（2引数）: {pName}, {birthday:yyyy-MM-dd}");
+Console.WriteLine(
+    $"\nPerson 分解（2引数）: {pName}, {birthday:yyyy-MM-dd}");
 
-// 引数3個版 Deconstruct
+// 3 つのパラメーターを持つ Deconstruct
 var (fullName, dob, email) = personObj;
-Console.WriteLine($"Person 分解（3引数）: {fullName}, {dob:yyyy-MM-dd}, {email}");
+Console.WriteLine(
+    $"Person 分解（3引数）: {fullName}, {dob:yyyy-MM-dd}, {email}");
 
 static (double Lat, double Lon) GetCoordinates(string address)
 {
@@ -46,7 +48,8 @@ public class Person
         birthday = Birthday;
     }
 
-    public void Deconstruct(out string name, out DateTime birthday, out string email)
+    public void Deconstruct(out string name, out DateTime birthday,
+        out string email)
     {
         name = Name;
         birthday = Birthday;

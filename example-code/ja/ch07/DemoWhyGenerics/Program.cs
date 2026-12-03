@@ -20,9 +20,11 @@ int i2 = (int)intList[1]!;
 
 Console.WriteLine($"取り出した要素: {i1}, {i2}");
 
-// DateTime dt = (DateTime)intList[1];  // コンパイルは通るが実行時例外
+// DateTime dt = (DateTime)intList[1]
+// ;  // コンパイルは通るが実行時例外
 
-Console.WriteLine("問題: 毎回キャストが必要で、誤キャストをコンパイラが防げない。");
+Console.WriteLine(
+    "問題: 毎回キャストが必要で、誤キャストをコンパイラが防げない。");
 
 // --------------------------------------------------------------
 // 2. 力技: 型ごとの独自コレクションクラス
@@ -44,7 +46,8 @@ myStrList.Add("Jane Smith");
 string name = myStrList[1];
 Console.WriteLine($"StringList 取得要素: {name}");
 
-Console.WriteLine("問題: 型ごとに新しいクラスが必要になり、保守コストが高い。");
+Console.WriteLine(
+    "問題: 型ごとに新しいクラスが必要になり、保守コストが高い。");
 
 // --------------------------------------------------------------
 // 3. ジェネリックの利点: List<T>
@@ -66,7 +69,8 @@ genericStrList.Add("Jane Smith");
 string str = genericStrList[1];
 Console.WriteLine($"List<string> 取得要素: {str}");
 
-Console.WriteLine("利点: 手動キャスト不要、コンパイル時型安全、重複クラス不要。");
+Console.WriteLine(
+    "利点: 手動キャスト不要、コンパイル時型安全、重複クラス不要。");
 
 // --------------------------------------------------------------
 // 4. 性能比較: Boxing / Unboxing
@@ -82,8 +86,10 @@ List<int> genericList = new List<int>();
 genericList.Add(42);
 int val2 = genericList[0];
 
-Console.WriteLine("ArrayList: int 追加時に boxing、取得時に unboxing が発生。");
-Console.WriteLine("List<int>: boxing/unboxing がなく、性能面で有利。");
+Console.WriteLine(
+    "ArrayList: int 追加時に boxing、取得時に unboxing が発生。");
+Console.WriteLine(
+    "List<int>: boxing/unboxing がなく、性能面で有利。");
 
 Console.WriteLine("\n=== 例の終了 ===");
 

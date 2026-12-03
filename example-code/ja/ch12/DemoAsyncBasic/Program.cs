@@ -11,6 +11,23 @@ Console.WriteLine($"呼び出し前: {DescribeExecutionEnvironment()}");
 
 await DownloadFileAsync("file1.txt");
 
+// 呼び出し側で完了できる Task を使い、時間に依存しない。
+var gate = new TaskCompletionSource(
+    TaskCreationOptions.RunContinuationsAsynchronously);
+Task<string> pending = GetMessageAsync(gate.Task);
+if (pending.IsCompleted) throw new InvalidOperationException(
+        "まだ待機中のはずです");
+Console.WriteLine("呼び出し側: Task を取得");
+gate.SetResult();
+if (await pending != "Hello World") throw new InvalidOperationException(
+        "結果が予想と異なります");
+
+Task<string> completed = GetMessageAsync(Task.CompletedTask);
+if (!completed.IsCompletedSuccessfully ||
+    await completed != "Hello World")
+    throw new InvalidOperationException(
+        "同期完了パスが予想と異なります");
+
 // --------------------------------------------------------------
 // 2. CPU バウンド処理（Task.Run）
 // --------------------------------------------------------------
@@ -19,7 +36,7 @@ Console.WriteLine(new string('-', 40));
 
 Console.WriteLine($"Task.Run 前: {DescribeExecutionEnvironment()}");
 
-// 重い計算を thread pool に投入
+// 重い計算を スレッド プールに投入
 await Task.Run(() => LongRunningCalculation());
 
 Console.WriteLine($"Task.Run 後: {DescribeExecutionEnvironment()}");
@@ -51,7 +68,8 @@ async Task DownloadFileAsync(string fileName)
 
 void LongRunningCalculation()
 {
-    Console.WriteLine($"計算中...（{DescribeExecutionEnvironment()}）");
+    Console.WriteLine(
+        $"計算中...（{DescribeExecutionEnvironment()}）");
     
     // CPU 計算をシミュレーション
     double result = 0;
@@ -63,16 +81,29 @@ void LongRunningCalculation()
 
 async Task DoLibraryWorkAsync()
 {
-    Console.WriteLine($"ライブラリ処理開始...（{DescribeExecutionEnvironment()}）");
+    Console.WriteLine(
+        $"ライブラリ処理開始...（{DescribeExecutionEnvironment()}）");
     
-    // 汎用ライブラリ内部では通常、元の context へわざわざ戻す必要がない
+    // 汎用ライブラリ内部では通常、元のコンテキスト
+    // へわざわざ戻す必要がない
     await Task.Delay(500).ConfigureAwait(false);
     
-    Console.WriteLine($"ライブラリ処理完了（{DescribeExecutionEnvironment()}）");
+    Console.WriteLine(
+        $"ライブラリ処理完了（{DescribeExecutionEnvironment()}）");
 }
 
 string DescribeExecutionEnvironment()
 {
-    var syncContext = SynchronizationContext.Current?.GetType().Name ?? "<null>";
+    var syncContext =
+        SynchronizationContext.Current?.GetType().Name ?? "<null>";
     return $"スレッド={Environment.CurrentManagedThreadId}, 同期コンテキスト={syncContext}";
+}
+
+static async Task<string> GetMessageAsync(Task wait)
+{
+    string prefix = "Hello";
+    Console.WriteLine("メソッド: await の前");
+    await wait;
+    Console.WriteLine("メソッド: await の後");
+    return prefix + " World";
 }

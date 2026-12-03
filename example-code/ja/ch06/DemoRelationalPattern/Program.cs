@@ -19,8 +19,10 @@ foreach (object? value in values)
 // 注意: 型は厳密一致
 Console.WriteLine("\n型一致の注意:");
 object decimalValue = 2m;  // decimal
-Console.WriteLine($"obj is 2  (int)    : {decimalValue is 2}");   // False
-Console.WriteLine($"obj is 2m (decimal): {decimalValue is 2m}");  // True
+Console.WriteLine(
+    $"obj is 2  (int)    : {decimalValue is 2}");  // False
+Console.WriteLine(
+    $"obj is 2m (decimal): {decimalValue is 2m}");  // True
 
 // --------------------------------------------------------------
 // 2. 関係パターン: 成績判定

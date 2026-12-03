@@ -12,11 +12,12 @@ Console.WriteLine(new string('-', 40));
 Action greet = () => Console.WriteLine("こんにちは!");
 greet();
 
-// 引数1つ
-Action<string> sayHello = name => Console.WriteLine($"こんにちは、{name}!");
+// 引数 1 つ
+Action<string> sayHello = name =>
+    Console.WriteLine($"こんにちは、{name}!");
 sayHello("Alice");
 
-// 引数2つ
+// 引数 2 つ
 Action<string, int> repeat = (text, count) =>
 {
     for (int i = 0; i < count; i++)
@@ -53,10 +54,11 @@ var items = new[] { "apple", "BANANA", "Cherry", "date" };
 Console.WriteLine($"テストデータ: {string.Join(", ", items)}");
 
 var processor1 = new DataProcessor(
-    shouldProcess: s => s.Any(char.IsUpper),
-    onProcessed: s => Console.WriteLine($"  大文字を含む項目を処理: {s}")
+    shouldProcess: s => s.StartsWith("B", StringComparison.Ordinal),
+    onProcessed: s =>
+        Console.WriteLine($"  B で始まる項目を処理: {s}")
 );
-Console.WriteLine("\n大文字を含む項目を処理:");
+Console.WriteLine("\nB で始まる項目を処理:");
 processor1.Process(items);
 
 var processor2 = new DataProcessor(
@@ -91,7 +93,8 @@ public class DataProcessor
     private readonly Func<string, bool> _shouldProcess;
     private readonly Action<string> _onProcessed;
 
-    public DataProcessor(Func<string, bool> shouldProcess, Action<string> onProcessed)
+    public DataProcessor(Func<string, bool> shouldProcess,
+        Action<string> onProcessed)
     {
         _shouldProcess = shouldProcess;
         _onProcessed = onProcessed;
