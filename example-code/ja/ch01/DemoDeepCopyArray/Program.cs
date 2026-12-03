@@ -21,7 +21,8 @@ var original2 = new StringBuilder[]
 };
 var copy2 = (StringBuilder[])original2.Clone();
 copy2[0].Append("!");  // copy2 の変更が original2 に影響
-Console.WriteLine($"original2[0] = {original2[0]}");  // A!（影響あり）
+Console.WriteLine(
+    $"original2[0] = {original2[0]}");  // A!（影響あり）
 Console.WriteLine($"copy2[0] = {copy2[0]}");          // A!
 Console.WriteLine("結論: 参照型要素では、シャローコピーだと同じオブジェクトを共有する");
 

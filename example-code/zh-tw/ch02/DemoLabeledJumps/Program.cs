@@ -1,46 +1,123 @@
 // 示範 C# 15 具標籤的跳躍陳述式（labeled break 與 continue）
 
-Console.WriteLine("=== 示範 C# 15 具標籤的 break 與 continue ===\n");
-
 Cell[,] grid = {
-    { new(IsObstacle: false), new(IsObstacle: true),  new(IsObstacle: false) }, // 第 0 列含障礙物
-    { new(IsObstacle: false), new(IsTarget: true),    new(IsObstacle: false) }, // 第 1 列含目標
-    { new(IsObstacle: false), new(IsObstacle: false), new(IsObstacle: false) },
+    { new(), new(IsObstacle: true), new(IsTarget: true) },
+    { new(), new(IsTarget: true), new() },
+    { new(), new(), new() },
 };
 
-int rows = grid.GetLength(0);
-int cols = grid.GetLength(1);
-(int Row, int Col)? targetPosition = null;
+var flagResult = FindWithFlag(grid);
+var gotoResult = FindWithGoto(grid);
+var labeledResult = FindWithLabeledBreak(grid);
 
-searchLoop: for (int r = 0; r < rows; r++)
+Console.WriteLine($"旗標：{flagResult}");
+Console.WriteLine($"goto：{gotoResult}");
+Console.WriteLine($"labeled break：{labeledResult}");
+
+// 不考慮障礙物時，三種方式都應在 (0, 2) 找到第一個目標。
+if (flagResult != (0, 2) || gotoResult != flagResult || labeledResult != flagResult)
+    throw new InvalidOperationException("三種搜尋方式的結果不符預期。");
+
+// 加入遇到障礙物就跳過當列的規則。
+Console.WriteLine("加入障礙物規則：");
+var obstacleResult = FindSkippingObstacles(grid);
+Console.WriteLine($"labeled continue / break：{obstacleResult}");
+if (obstacleResult != (1, 1))
+    throw new InvalidOperationException("障礙物搜尋結果不符預期。");
+
+// 驗證找不到目標的情況。
+Cell[,] emptyGrid = { { new(), new() } };
+if (FindWithFlag(emptyGrid) != null ||
+    FindWithGoto(emptyGrid) != null ||
+    FindWithLabeledBreak(emptyGrid) != null ||
+    FindSkippingObstacles(emptyGrid) != null)
+    throw new InvalidOperationException("找不到目標時應回傳 null。");
+
+static (int Row, int Col)? FindWithFlag(Cell[,] grid)
 {
-    for (int c = 0; c < cols; c++)
+    int rows = grid.GetLength(0);
+    int cols = grid.GetLength(1);
+    bool found = false;
+    (int Row, int Col)? targetPosition = null;
+    for (int r = 0; r < rows; r++)
     {
-        if (grid[r, c].IsObstacle)
+        for (int c = 0; c < cols; c++)
         {
-            Console.WriteLine($"在 ({r}, {c}) 發現障礙物，跳過此列剩餘單元格，直接推進到下一列");
-            continue searchLoop; // (1) 跳過本列剩餘單元格，直接推進到外層下一列
+            if (grid[r, c].IsTarget)
+            {
+                targetPosition = (r, c);
+                found = true;
+                break; // 只能跳出內層迴圈
+            }
         }
+        if (found)
+            break; // 外層還得再檢查一次旗標
+    }
+    return targetPosition;
+}
 
-        Console.WriteLine($"正在掃描單元格 ({r}, {c})...");
-
-        if (grid[r, c].IsTarget)
+static (int Row, int Col)? FindWithGoto(Cell[,] grid)
+{
+    int rows = grid.GetLength(0);
+    int cols = grid.GetLength(1);
+    (int Row, int Col)? targetPosition = null;
+    for (int r = 0; r < rows; r++)
+    {
+        for (int c = 0; c < cols; c++)
         {
-            Console.WriteLine($"在 ({r}, {c}) 尋獲目標！");
-            targetPosition = (r, c);
-            break searchLoop;    // (2) 直接跳出整個 searchLoop 外層迴圈
+            if (grid[r, c].IsTarget)
+            {
+                targetPosition = (r, c);
+                goto SearchDone;
+            }
         }
     }
+    SearchDone:
+    // 搜尋結束，傳回結果。
+    return targetPosition;
 }
 
-if (targetPosition is { } pos)
+static (int Row, int Col)? FindWithLabeledBreak(Cell[,] grid)
 {
-    Console.WriteLine($"\n搜尋完畢，目標位置：({pos.Row}, {pos.Col})");
+    int rows = grid.GetLength(0);
+    int cols = grid.GetLength(1);
+    (int Row, int Col)? targetPosition = null;
+    searchLoop: for (int r = 0; r < rows; r++)
+    {
+        for (int c = 0; c < cols; c++)
+        {
+            if (grid[r, c].IsTarget)
+            {
+                targetPosition = (r, c);
+                break searchLoop;
+            }
+        }
+    }
+    return targetPosition;
 }
-else
+
+static (int Row, int Col)? FindSkippingObstacles(Cell[,] grid)
 {
-    Console.WriteLine("\n未尋獲目標。");
+    int rows = grid.GetLength(0);
+    int cols = grid.GetLength(1);
+    (int Row, int Col)? targetPosition = null;
+    searchLoop: for (int r = 0; r < rows; r++)
+    {
+        for (int c = 0; c < cols; c++)
+        {
+            if (grid[r, c].IsObstacle)
+                continue searchLoop;
+
+            if (grid[r, c].IsTarget)
+            {
+                targetPosition = (r, c);
+                break searchLoop;
+            }
+        }
+
+        Console.WriteLine($"第 {r} 列已完整掃描");
+    }
+    return targetPosition;
 }
 
 public readonly record struct Cell(bool IsObstacle = false, bool IsTarget = false);
-

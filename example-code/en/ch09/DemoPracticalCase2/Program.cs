@@ -24,7 +24,16 @@ if (isValid)
     Console.WriteLine("  Success: Password meets all rules");
 }
 
-Console.ReadKey();
+
+var noMessage = new ValidationPipeline<string>()
+    .AddRule(_ => (false, null))
+    .Validate("test");
+if (noMessage.isValid || noMessage.errors.Count != 0 || !isValid)
+    throw new InvalidOperationException(
+        "Unexpected validation result.");
+
+if (!Console.IsInputRedirected)
+    Console.ReadKey();
 
 // ============================================================
 // Helper Classes
@@ -43,15 +52,17 @@ public class ValidationPipeline<T>
 
     public (bool isValid, List<string> errors) Validate(T item)
     {
+        bool allValid = true;
         var errors = new List<string>();
 
         foreach (var validator in _validators)
         {
             var (isValid, error) = validator(item);
+            allValid &= isValid;
             if (!isValid && error != null)
                 errors.Add(error);
         }
 
-        return (errors.Count == 0, errors);
+        return (allValid, errors);
     }
 }

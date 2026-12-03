@@ -65,4 +65,27 @@ unsafe
     Console.WriteLine($"Pointer[1]: {ptr[1]}");
 }
 
+if (SumSquares(0) != 0 || SumSquares(5) != 30 ||
+    SumSquares(129) != 707264)
+    throw new InvalidOperationException("暫存區結果錯誤");
+
 Console.WriteLine("\n=== 範例結束 ===");
+
+static int SumSquares(int size)
+{
+    ArgumentOutOfRangeException.ThrowIfNegative(size);
+
+    // 範例選擇的上限，不是通用安全界線
+    const int maxStackElements = 128;
+    Span<int> buffer = size <= maxStackElements
+        ? stackalloc int[size]
+        : new int[size];
+
+    int sum = 0;
+    for (int i = 0; i < size; i++)
+    {
+        buffer[i] = checked(i * i);
+        sum = checked(sum + buffer[i]);
+    }
+    return sum;
+}

@@ -22,6 +22,9 @@ Console.WriteLine("2. 事件管理器範例");
 Console.WriteLine(new string('-', 40));
 
 var eventManager = new EventManager();
+int received = 0;
+eventManager.Changed += (_, _) => received++;
+eventManager.Changed += (_, _) => Console.WriteLine("  收到 Changed 通知");
 
 Console.WriteLine("正常觸發事件：");
 eventManager.RaiseEvent("事件 1");
@@ -110,6 +113,23 @@ catch (InvalidOperationException)
     Console.WriteLine("  例外已被捕捉");
 }
 
+if (received != 4)
+    throw new InvalidOperationException("暫停或恢復通知的結果不符預期。");
+
+int cleanupCalls = 0;
+Disposable? failing = null;
+failing = Disposable.Create(() =>
+{
+    cleanupCalls++;
+    failing!.Dispose(); // 重入時不能再執行
+    throw new InvalidOperationException("測試清理失敗");
+});
+try { failing.Dispose(); }
+catch (InvalidOperationException ex) when (ex.Message == "測試清理失敗") { }
+failing.Dispose();
+if (cleanupCalls != 1)
+    throw new InvalidOperationException("清理動作不應重複執行。");
+
 Console.WriteLine("\n=== 範例結束 ===");
 
 // ============================================================
@@ -120,12 +140,15 @@ Console.WriteLine("\n=== 範例結束 ===");
 /// 通用的匿名 IDisposable 實作
 /// 允許透過委派定義清理動作
 /// </summary>
-public class Disposable : IDisposable
+public sealed class Disposable : IDisposable
 {
     private Action? _onDispose;
 
     public static Disposable Create(Action onDispose)
-        => new Disposable(onDispose);
+    {
+        ArgumentNullException.ThrowIfNull(onDispose);
+        return new Disposable(onDispose);
+    }
 
     public static readonly Disposable Empty = new Disposable(() => { });
 
@@ -134,8 +157,9 @@ public class Disposable : IDisposable
 
     public void Dispose()
     {
-        _onDispose?.Invoke();
-        _onDispose = null;  // 防止多次執行
+        var action = _onDispose;
+        _onDispose = null;  // 先清空，避免重入或例外後再次執行
+        action?.Invoke();
     }
 }
 
@@ -149,16 +173,13 @@ public class Disposable : IDisposable
 public class EventManager
 {
     private int _suspendCount = 0;
+    public event EventHandler? Changed;
 
     public IDisposable SuspendEvents()
     {
+        var scope = Disposable.Create(() => _suspendCount--);
         _suspendCount++;
-        Console.WriteLine($"  暫停事件（層級 {_suspendCount}）");
-        return Disposable.Create(() =>
-        {
-            _suspendCount--;
-            Console.WriteLine($"  恢復事件（層級 {_suspendCount}）");
-        });
+        return scope;
     }
 
     public void RaiseEvent(string eventName)
@@ -166,6 +187,7 @@ public class EventManager
         if (_suspendCount == 0)
         {
             Console.WriteLine($"  觸發事件：{eventName}");
+            Changed?.Invoke(this, EventArgs.Empty);
         }
         else
         {

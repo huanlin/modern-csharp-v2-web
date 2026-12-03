@@ -21,4 +21,5 @@ Console.WriteLine("\nAfter removing 'Send Email':");
 notifyAll -= sendMail;
 notifyAll?.Invoke();
 
-Console.ReadKey();
+if (!Console.IsInputRedirected)
+    Console.ReadKey();

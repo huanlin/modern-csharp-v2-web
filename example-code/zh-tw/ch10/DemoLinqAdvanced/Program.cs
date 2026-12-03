@@ -155,6 +155,28 @@ var paired = names.Zip(scores, (n, s) => $"{n}: {s}分");
 Console.WriteLine($"  配對結果：{string.Join(", ", paired)}");
 
 
+// 驗證空序列與重複資料的契約。
+int[] empty = [];
+if (empty.Any() || !empty.All(n => n > 0) || empty.Sum() != 0 ||
+    empty.FirstOrDefault() != 0 || empty.SingleOrDefault() != 0)
+    throw new InvalidOperationException("空序列結果不符預期。");
+bool rejected = false;
+try { new[] { 1, 2 }.SingleOrDefault(); }
+catch (InvalidOperationException) { rejected = true; }
+if (!rejected)
+    throw new InvalidOperationException("SingleOrDefault 應拒絕多筆結果。");
+
+var counts = employees.GroupBy(e => e.Department)
+    .ToDictionary(g => g.Key, g => g.Count());
+var totals = employees.GroupBy(e => e.Department)
+    .ToDictionary(g => g.Key, g => g.Sum(e => e.Salary));
+foreach (var (dept, countByDept) in employees.CountBy(e => e.Department))
+    if (counts[dept] != countByDept)
+        throw new InvalidOperationException("CountBy 結果不符預期。");
+foreach (var (dept, total) in totalSalaryByDept)
+    if (totals[dept] != total)
+        throw new InvalidOperationException("AggregateBy 結果不符預期。");
+
 Console.WriteLine("\n=== 範例結束 ===");
 
 // ============================================================

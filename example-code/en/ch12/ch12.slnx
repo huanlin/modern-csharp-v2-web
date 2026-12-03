@@ -5,4 +5,6 @@
   <Project Path="DemoValueTask/DemoValueTask.csproj" />
   <Project Path="DemoCancellation/DemoCancellation.csproj" />
   <Project Path="DemoProgress/DemoProgress.csproj" />
+  <Project Path="DemoRuntimeAsync/DemoRuntimeAsync.csproj" />
+  <Project Path="DemoAsyncDisposal/DemoAsyncDisposal.csproj" />
 </Solution>

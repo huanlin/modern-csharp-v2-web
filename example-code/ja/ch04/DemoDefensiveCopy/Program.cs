@@ -1,4 +1,5 @@
-// デモ: readonly フィールドと in パラメーターで発生する defensive copy
+// デモ: readonly フィールドと in パラメーターで発生する
+// defensive copy
 
 var holder = new Holder(new Measurement(10));
 holder.Exec();

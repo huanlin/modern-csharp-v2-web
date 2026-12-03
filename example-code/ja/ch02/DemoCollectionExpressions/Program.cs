@@ -44,19 +44,39 @@ Console.WriteLine($"scores[\"Alice\"] = {scores["Alice"]}");
 Console.WriteLine($"emptyScores.Count = {emptyScores.Count}");
 
 PrintSection("7. var による型推論はできない");
-// var inferred = [1, 2, 3];  // ✗ コンパイル エラー: コレクション式には固定の自然型がない
+// var inferred = [1, 2, 3];  // ✘ コンパイル エラー:
+// コレクション式には固定の自然型がない
 Console.WriteLine("上のコメントを参照してください。コレクション式は var と直接組み合わせられません。");
 
 PrintSection("8. コレクション式の引数（C# 15）");
 string[] items = ["alpha", "beta", "gamma"];
 List<string> names = [with(capacity: items.Length * 2), .. items];
+HashSet<string> legacyTags =
+    new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "C#", "c#", "dotnet"
+    };
 HashSet<string> caseInsensitiveTags =
     [with(StringComparer.OrdinalIgnoreCase), "C#", "c#", "dotnet"];
 
+Console.WriteLine(
+    $"従来: Count = {legacyTags.Count}, " +
+    $"Contains(c#) = {legacyTags.Contains("c#")}");
+Console.WriteLine(
+    $"新版: Count = {caseInsensitiveTags.Count}, " +
+    $"Contains(c#) = {caseInsensitiveTags.Contains("c#")}");
+if (!legacyTags.SetEquals(caseInsensitiveTags) ||
+    legacyTags.Count != 2 || caseInsensitiveTags.Count != 2 ||
+    !legacyTags.Contains("c#") || !caseInsensitiveTags.Contains("c#"))
+    throw new InvalidOperationException(
+        "タグの比較結果が予想と異なります。");
+
 Console.WriteLine("names = [" + string.Join(", ", names) + "]");
 Console.WriteLine("names.Capacity = " + names.Capacity);
-Console.WriteLine("caseInsensitiveTags = [" + string.Join(", ", caseInsensitiveTags) + "]");
-Console.WriteLine("caseInsensitiveTags.Count = " + caseInsensitiveTags.Count);
+Console.WriteLine("caseInsensitiveTags = [" + string.Join(", ",
+    caseInsensitiveTags) + "]");
+Console.WriteLine(
+    "caseInsensitiveTags.Count = " + caseInsensitiveTags.Count);
 
 static void PrintSection(string title)
 {
@@ -65,7 +85,7 @@ static void PrintSection(string title)
     Console.WriteLine(new string('-', title.Length));
 }
 
-static void PrintTags(ReadOnlySpan<string> tags)
+static void PrintTags(string[] tags)
 {
     Console.WriteLine("PrintTags:");
     foreach (var tag in tags)

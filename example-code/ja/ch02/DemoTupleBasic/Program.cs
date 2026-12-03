@@ -1,11 +1,11 @@
-// デモ: Tuple の基本
+// デモ: タプルの基本
 
-// Tuple 構文定義
+// タプルの構文
 (string Name, int Age) person = ("Bob", 23);
 Console.WriteLine($"person.Name: {person.Name}");
 Console.WriteLine($"person.Age: {person.Age}");
 
-// メソッドから複数値を返す
+// メソッドから複数の値を返す
 var coords = GetCoordinates("Taipei 101");
 Console.WriteLine($"\n緯度: {coords.Lat}, 経度: {coords.Lon}");
 

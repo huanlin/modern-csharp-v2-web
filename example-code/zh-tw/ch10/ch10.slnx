@@ -9,4 +9,5 @@
   <Project Path="DemoQueryComposition/DemoQueryComposition.csproj" />
   <Project Path="DemoQueryInto/DemoQueryInto.csproj" />
   <Project Path="DemoQueryWrapped/DemoQueryWrapped.csproj" />
+  <Project Path="DemoLinqJoins/DemoLinqJoins.csproj" />
 </Solution>

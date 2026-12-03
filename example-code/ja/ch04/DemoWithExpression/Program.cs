@@ -6,7 +6,8 @@ var olderAlice = alice with { Age = 31 };
 
 Console.WriteLine($"alice: {alice}");
 Console.WriteLine($"olderAlice: {olderAlice}");
-Console.WriteLine($"alice == olderAlice: {alice == olderAlice}");  // False
+Console.WriteLine(
+    $"alice == olderAlice: {alice == olderAlice}");  // False
 
 Console.WriteLine();
 Console.WriteLine("=== 複数プロパティの変更 ===");
@@ -17,10 +18,12 @@ Console.WriteLine();
 Console.WriteLine("=== カスタムコピーコンストラクター ===");
 var p1 = new PersonWithCache("Alice", 30);
 Console.WriteLine($"p1.CachedValue: {p1.CachedValue}");  // 計算
-Console.WriteLine($"p1.CachedValue: {p1.CachedValue}");  // キャッシュ利用
+Console.WriteLine(
+    $"p1.CachedValue: {p1.CachedValue}");  // キャッシュ利用
 
 var p2 = p1 with { Age = 31 };
-Console.WriteLine($"p2.CachedValue: {p2.CachedValue}");  // 再計算（キャッシュをコピーしないため）
+// 再計算（キャッシュをコピーしないため）
+Console.WriteLine($"p2.CachedValue: {p2.CachedValue}");
 
 public record Person(string Name, int Age);
 
@@ -29,7 +32,8 @@ public record PersonWithCache(string Name, int Age)
 {
     private int? _cachedValue;
 
-    public int CachedValue => _cachedValue ??= ComputeExpensiveValue();
+    public int CachedValue =>
+        _cachedValue ??= ComputeExpensiveValue();
 
     private int ComputeExpensiveValue()
     {

@@ -103,7 +103,8 @@ try
 }
 catch (ArgumentException ex)
 {
-    Console.WriteLine($"外側例外: {ex.GetType().Name} - {ex.Message}");
+    Console.WriteLine(
+        $"外側例外: {ex.GetType().Name} - {ex.Message}");
     if (ex.InnerException != null)
     {
         Console.WriteLine($"内側例外: {ex.InnerException.GetType().Name} - {ex.InnerException.Message}");
@@ -122,7 +123,8 @@ try
 }
 catch (ArgumentNullException ex)
 {
-    Console.WriteLine($"ArgumentNullException を捕捉: {ex.ParamName}");
+    Console.WriteLine(
+        $"ArgumentNullException を捕捉: {ex.ParamName}");
 }
 
 // --------------------------------------------------------------
@@ -168,8 +170,10 @@ static DateTime StringToDate(string? input)
     }
     catch (FormatException ex)
     {
-        // null は ThrowIfNull で処理し、ここでは書式エラーだけをラップする
-        throw new ArgumentException("日付文字列が無効です。", nameof(input), ex);
+        // null は ThrowIfNull で処理し、
+        // ここでは書式エラーだけをラップする
+        throw new ArgumentException("日付文字列が無効です。",
+            nameof(input), ex);
     }
 }
 
@@ -183,7 +187,8 @@ static void DemoFinally(bool throwException)
 {
     try
     {
-        Console.WriteLine($"  try ブロック実行（throwException={throwException}）");
+        Console.WriteLine(
+            $"  try ブロック実行（throwException={throwException}）");
         if (throwException)
         {
             throw new Exception("テスト例外");
@@ -195,7 +200,7 @@ static void DemoFinally(bool throwException)
     }
     finally
     {
-        Console.WriteLine("  finally ブロック実行（常に実行）");
+        Console.WriteLine("  finally ブロック実行");
     }
 }
 

@@ -21,7 +21,7 @@ Console.WriteLine($"p1 = ({p1.X}, {p1.Y})");  // (10, 20)
 Console.WriteLine($"p2 = ({p2.X}, {p2.Y})");  // (999, 20)
 Console.WriteLine($"Conclusion: struct is a Value Type; the entire structure is copied during assignment");
 
-// 定義一個簡單的 struct
+// Define a simple struct
 struct Point
 {
     public int X;

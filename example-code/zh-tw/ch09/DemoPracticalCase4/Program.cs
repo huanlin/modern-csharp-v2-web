@@ -2,12 +2,12 @@
 // 本例只示範委派如何分開執行流程與實際操作，失敗由呼叫端模擬。
 // 實際使用前須確認可重試的錯誤與操作的冪等性，並設計等待、逾時及取消機制。
 // 此處未實作上述策略；catch (Exception) 僅用於攔截模擬失敗。
-// 詳見本書第 9 章，以及 https://learn.microsoft.com/azure/architecture/patterns/retry
+// 詳見本書第 8 章 8.4 節，以及 https://learn.microsoft.com/azure/architecture/patterns/retry
 
 Console.WriteLine("案例 4：帶重試的操作執行器");
 Console.WriteLine(new string('-', 40));
 
-var executor = new RetryExecutor(maxRetries: 3);
+var executor = new RetryExecutor(maxAttempts: 3);
 
 int attempt = 0;
 executor.Execute(() =>
@@ -19,7 +19,8 @@ executor.Execute(() =>
     Console.WriteLine("  操作成功！");
 });
 
-Console.ReadKey();
+if (!Console.IsInputRedirected)
+    Console.ReadKey();
 
 // ============================================================
 // 輔助類別
@@ -28,16 +29,17 @@ Console.ReadKey();
 // 重試執行器
 public class RetryExecutor
 {
-    private readonly int _maxRetries;
+    private readonly int _maxAttempts;
 
-    public RetryExecutor(int maxRetries)
+    public RetryExecutor(int maxAttempts)
     {
-        _maxRetries = maxRetries;
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxAttempts);
+        _maxAttempts = maxAttempts;
     }
 
     public void Execute(Action action)
     {
-        for (int i = 0; i < _maxRetries; i++)
+        for (int i = 0; i < _maxAttempts; i++)
         {
             try
             {
@@ -46,7 +48,7 @@ public class RetryExecutor
             }
             catch (Exception)
             {
-                if (i == _maxRetries - 1)
+                if (i == _maxAttempts - 1)
                     throw;
             }
         }

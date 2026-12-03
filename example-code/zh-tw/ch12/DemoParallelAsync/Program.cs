@@ -34,90 +34,101 @@ swatch.Stop();
 Console.WriteLine($"平行執行總耗時: {swatch.ElapsedMilliseconds} ms");
 
 
-// --------------------------------------------------------------
-// 3. 逾時處理 (Task.WhenAny)
-// --------------------------------------------------------------
-Console.WriteLine("\n3. 逾時處理 (Task.WhenAny)");
-Console.WriteLine(new string('-', 40));
-
+// 3. 停止等待不等於作業已完成
+var pendingSource = new TaskCompletionSource<string>(
+    TaskCreationOptions.RunContinuationsAsynchronously);
+Task<string> dataTask = pendingSource.Task;
+bool timedOut = false;
 try
 {
-    await GetDataWithTimeoutAsync("http://slow-api.com", 2000);
+    await WaitForDataAsync(dataTask, TimeSpan.Zero);
 }
-catch (TimeoutException ex)
+catch (TimeoutException)
 {
-    Console.WriteLine($"捕獲例外: {ex.Message}");
+    timedOut = true;
 }
+if (!timedOut || dataTask.IsCompleted)
+    throw new InvalidOperationException("逾時不應完成原作業。");
 
-
-// --------------------------------------------------------------
-// 4. 逐一處理 (Task.WhenEach) - .NET 9+
-// --------------------------------------------------------------
-Console.WriteLine("\n4. 逐一處理 (Task.WhenEach) - .NET 9+");
-Console.WriteLine(new string('-', 40));
-
-var tasks = new List<Task<int>>();
-for (int i = 1; i <= 3; i++)
+// 模擬原作業稍後失敗，並由擁有者觀察。
+pendingSource.SetException(new InvalidOperationException("下載失敗"));
+try { await dataTask; }
+catch (InvalidOperationException ex) when (ex.Message == "下載失敗")
 {
-    tasks.Add(ProcessItemAsync(i));
+    Console.WriteLine("已觀察原作業的失敗");
 }
+if (await WaitForDataAsync(Task.FromResult("OK"), TimeSpan.FromSeconds(1)) != "OK")
+    throw new InvalidOperationException("成功路徑錯誤");
 
-// 使用 await foreach 搭配 Task.WhenEach
-await foreach (var task in Task.WhenEach(tasks))
+// 4. 比較兩種完成處理策略；不假設同時完成的順序
+using var cts = new CancellationTokenSource();
+cts.Cancel();
+Task<int>[] CreateTasks() =>
+[
+    Task.FromResult(10),
+    Task.FromException<int>(new InvalidOperationException("測試失敗")),
+    Task.FromCanceled<int>(cts.Token)
+];
+
+var remaining = new List<Task<int>>(CreateTasks());
+while (remaining.Count > 0)
 {
-    try 
-    {
-        var result = await task;
-        Console.WriteLine($"處理完成: 結果={result}");
-    }
-    catch (Exception ex)
-    {
-        Console.WriteLine($"處理失敗: {ex.Message}");
-    }
+    Task<int> done = await Task.WhenAny(remaining);
+    remaining.Remove(done);
+    await ReportAsync(done);
 }
 
-Console.WriteLine("\n=== 範例結束 ===");
+int count = 0;
+await foreach (Task<int> done in Task.WhenEach(CreateTasks()))
+{
+    await ReportAsync(done);
+    count++;
+}
+if (count != 3) throw new InvalidOperationException("未處理全部作業");
 
-// ============================================================
-// 模擬方法
-// ============================================================
+// WhenAll：失敗優先於取消
+Task all = Task.WhenAll(CreateTasks());
+try { await all; }
+catch
+{
+    if (!all.IsFaulted || all.Exception?.InnerExceptions.Count != 1)
+        throw new InvalidOperationException("WhenAll 狀態錯誤");
+}
+if (!all.IsFaulted) throw new InvalidOperationException("WhenAll 應失敗");
 
 async Task DoTaskAsync(string name, int delay)
 {
-    Console.WriteLine($"{name} 開始...");
+    Console.WriteLine($"{name} 開始");
     await Task.Delay(delay);
     Console.WriteLine($"{name} 完成");
 }
 
-async Task<string> GetDataWithTimeoutAsync(string url, int timeoutMs)
+static async Task<string> WaitForDataAsync(
+    Task<string> dataTask, TimeSpan timeout)
 {
-    Console.WriteLine($"請求 {url} (逾時限制: {timeoutMs}ms)...");
+    using var timerCts = new CancellationTokenSource();
+    Task timer = Task.Delay(timeout, timerCts.Token);
 
-    // 模擬一個會跑很久的任務 (3秒)
-    Task<string> dataTask = DownloadDataAsync(url);
-    Task timeoutTask = Task.Delay(timeoutMs);
-    
-    // 等待任一任務完成
-    Task winner = await Task.WhenAny(dataTask, timeoutTask);
-    
-    if (winner == timeoutTask)
+    Task winner = await Task.WhenAny(dataTask, timer);
+    if (winner == timer)
+        throw new TimeoutException("等待逾時");
+
+    timerCts.Cancel(); // 已取得 dataTask，取消不再需要的計時器
+    return await dataTask; // 取得結果或傳遞作業的例外
+}
+
+static async Task ReportAsync(Task<int> task)
+{
+    try
     {
-        throw new TimeoutException("作業逾時！");
+        Console.WriteLine($"結果：{await task}");
     }
-    
-    // 這裡會取得結果；如果 dataTask 已失敗，會在此重新拋出例外
-    return await dataTask;
-}
-
-async Task<string> DownloadDataAsync(string url)
-{
-    await Task.Delay(3000); // 模擬慢速網路 (3秒)
-    return "Data content";
-}
-
-async Task<int> ProcessItemAsync(int id)
-{
-    var delay = Random.Shared.Next(500, 1500);
-    await Task.Delay(delay);
-    return id * 10;
+    catch (OperationCanceledException) when (task.IsCanceled)
+    {
+        Console.WriteLine("作業已取消");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"作業失敗：{ex.Message}");
+    }
 }

@@ -10,7 +10,7 @@ Console.WriteLine(new string('-', 40));
 
 object? obj = null;
 
-// 型別模式不會匹配 null
+// 型別模式不會比對 null
 if (obj is string s)
 {
     Console.WriteLine($"是字串：{s}");

@@ -1,4 +1,4 @@
-// 示範 ValueTask 的使用時機 (快取場景)
+// 示範 ValueTask 的使用時機 (快取情境)
 
 Console.WriteLine("=== ValueTask 效能優化 ===\n");
 
@@ -32,6 +32,7 @@ Console.WriteLine("\n=== 範例結束 ===");
 // 模擬快取服務
 // ============================================================
 
+// 本範例循序呼叫，不支援並行存取快取。
 public class CachedDataService
 {
     private Dictionary<int, int> _cache = new();
@@ -47,7 +48,7 @@ public class CachedDataService
         }
 
         // 2. 快取未命中 (Cold Path)
-        // 執行真正的非同步 I/O，這時會建立 Task
+        // 模擬非同步 I/O
         Console.WriteLine("-> 快取未命中，讀取資料庫...");
         return new ValueTask<int>(FetchFromDbAsync(id));
     }

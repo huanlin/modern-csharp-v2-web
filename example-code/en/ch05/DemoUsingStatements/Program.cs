@@ -16,11 +16,14 @@ try
 
     using (var file = File.OpenRead(testFilePath))
     {
-        using (var reader = new StreamReader(file))
+        using (var reader = new StreamReader(file, leaveOpen: true))
         {
             string content = reader.ReadToEnd();
             Console.WriteLine($"Reading content:\n{content}");
-        } // reader.Dispose() is called here
+        } // reader.Dispose(); file remains open
+        if (!file.CanRead)
+            throw new InvalidOperationException(
+                "leaveOpen should keep the stream open.");
     } // file.Dispose() is called here
 
     Console.WriteLine("File has been automatically closed\n");
@@ -101,7 +104,7 @@ static void ReadFileWithUsingDeclaration(string path)
 {
     // using declaration: variables are automatically disposed when the method ends
     using var file = File.OpenRead(path);
-    using var reader = new StreamReader(file);
+    using var reader = new StreamReader(file, leaveOpen: true);
     
     string firstLine = reader.ReadLine() ?? "";
     Console.WriteLine($"First line: {firstLine}");

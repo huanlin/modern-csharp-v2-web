@@ -24,7 +24,7 @@ arr2[0] = 999;
 Console.WriteLine($"arr1[0] = {arr1[0]}");  // Output 999 (Affected!)
 Console.WriteLine($"Conclusion: Arrays are Reference Types; arr2 = arr1 only copies the reference address");
 
-// 定義一個簡單的 class
+// Define a simple class
 class User
 {
     public string Name { get; set; } = "";

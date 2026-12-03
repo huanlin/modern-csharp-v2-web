@@ -11,7 +11,10 @@ struct Point
     public readonly void PrintInfo()
     {
         Console.WriteLine($"Point: ({X}, {Y})");
-        LogState(); // This line produces CS8656
+        // Remove these pragmas to observe CS8656.
+#pragma warning disable CS8656
+        LogState();
+#pragma warning restore CS8656
     }
 
     private void LogState()

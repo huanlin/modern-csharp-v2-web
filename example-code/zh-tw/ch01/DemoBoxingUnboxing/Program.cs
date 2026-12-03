@@ -39,7 +39,7 @@ int x = 10;
 string s1 = string.Format("Score: {0}", x);  // x 被 boxing!
 Console.WriteLine($"string.Format 結果: {s1}");
 
-// 現代解法：字串插補（編譯器通常會優化）
+// 現代解法：字串插補（編譯器通常會最佳化）
 string s2 = $"Score: {x}";
 Console.WriteLine($"字串插補結果: {s2}");
 

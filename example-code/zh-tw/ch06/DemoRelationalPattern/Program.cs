@@ -16,7 +16,7 @@ foreach (object? value in values)
     Console.WriteLine($"{value ?? "null"} -> {description}");
 }
 
-// 注意型別必須完全匹配
+// 注意型別必須完全相符
 Console.WriteLine("\n型別匹配注意事項：");
 object decimalValue = 2m;  // decimal
 Console.WriteLine($"obj is 2  (int)    : {decimalValue is 2}");   // False

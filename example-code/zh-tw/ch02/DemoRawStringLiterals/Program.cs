@@ -1,5 +1,11 @@
 ﻿// 示範原始字串常值 (C# 11+)
 
+var legacyJson = @"{
+    ""name"": ""Michael"",
+    ""age"": 50,
+    ""path"": ""C:\\Windows\\System32""
+}";
+
 var json = """
     {
         "name": "Michael",
@@ -7,6 +13,9 @@ var json = """
         "path": "C:\\Windows\\System32"
     }
     """;
+Console.WriteLine($"兩種字串內容相同：{legacyJson == json}");
+if (legacyJson != json)
+    throw new InvalidOperationException("兩種 JSON 字串內容不一致。");
 Console.WriteLine("原始字串常值 (JSON):");
 Console.WriteLine(json);
 

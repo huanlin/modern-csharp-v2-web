@@ -15,7 +15,8 @@ public static class EnumerableExtensions
     {
         public IEnumerable<TSource> WhereNotNull()
         {
-            return source.Where(x => x is not null)!;
+            ArgumentNullException.ThrowIfNull(source);
+            return source.OfType<TSource>();
         }
     }
     
@@ -67,16 +68,19 @@ public class Program
 
         // Scenario 3: Extension Operator (Using + syntax)
         Console.WriteLine("Scenario 3: Extension Operator");
-        var list1 = new[] { "a", "b" };
-        var list2 = new[] { "c", "d" };
+        IEnumerable<string> list1 = new[] { "a", "b" };
+        IEnumerable<string> list2 = new[] { "c", "d" };
         var merged = list1 + list2;
         Console.WriteLine($"  [\"a\",\"b\"] + [\"c\",\"d\"] = [{string.Join(", ", merged)}]\n");
 
         // Scenario 4: WhereNotNull (Narrows the result to non-null elements)
         Console.WriteLine("Scenario 4: Filter null and narrow the element type");
         var names = new[] { "Alice", null, "Bob", null };
-        var validNames = names.WhereNotNull();
+        IEnumerable<string> validNames = names.WhereNotNull();
         Console.WriteLine($"  After filtering null: [{string.Join(", ", validNames)}]");
+        if (!validNames.SequenceEqual(new[] { "Alice", "Bob" }) ||
+            !merged.SequenceEqual(new[] { "a", "b", "c", "d" }))
+            throw new InvalidOperationException("Unexpected extension member result.");
 
         // Explanation
         Console.WriteLine("\n=== Explanation ===");

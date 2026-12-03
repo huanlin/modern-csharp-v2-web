@@ -6,4 +6,5 @@
   <Project Path="DemoArrayPool/DemoArrayPool.csproj" />
   <Project Path="DemoStackAlloc/DemoStackAlloc.csproj" />
   <Project Path="DemoMemorySafety/DemoMemorySafety.csproj" />
+  <Project Path="DemoMemoryStreams/DemoMemoryStreams.csproj" />
 </Solution>

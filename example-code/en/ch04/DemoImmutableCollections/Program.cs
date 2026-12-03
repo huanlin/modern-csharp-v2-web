@@ -1,6 +1,14 @@
 // Demo: Immutable Collections
 using System.Collections.Immutable;
 
+Console.WriteLine(
+    "=== Read-only view of a mutable collection ===");
+List<int> mutable = [1, 2, 3];
+IReadOnlyList<int> readOnlyView = mutable;
+mutable.Add(4);
+Console.WriteLine(
+    $"Read-only view sees the added element: {readOnlyView.Count}"); // 4
+
 Console.WriteLine("=== ImmutableList Basic Usage ===");
 var list1 = ImmutableList.Create(1, 2, 3);
 var list2 = list1.Add(4);
@@ -17,6 +25,11 @@ for (int i = 1; i <= 5; i++)
 }
 var list3 = builder.ToImmutable();
 Console.WriteLine($"list3: {string.Join(", ", list3)}");
+builder.Add(60);
+if (readOnlyView.Count != 4 || list1.Count != 3 ||
+    list2.Count != 4 || list3.Count != 5 || builder.Count != 6)
+    throw new InvalidOperationException(
+        "Unexpected collection version behavior.");
 
 Console.WriteLine();
 Console.WriteLine("=== ImmutableArray vs ImmutableList ===");

@@ -26,16 +26,16 @@ ps1.X = 100;  // record struct 預設是可變的
 Console.WriteLine($"PointStruct: {ps1}");
 
 var ip1 = new ImmutablePoint(10, 20);
-// ip1.X = 100;  // ✗ 編譯錯誤：readonly record struct 是不可變的
+// ip1.X = 100;  // ✘ 編譯錯誤：readonly record struct 是不可變的
 Console.WriteLine($"ImmutablePoint: {ip1}");
 
-// 主要建構子語法（Primary Constructor）
+// 主要建構式語法（Primary Constructor）
 public record Person(string Name, int Age);
 
-// record struct（值型別的 record）
+// record struct（實值型別的 record）
 public record struct PointStruct(int X, int Y);
 
-// readonly record struct（不可變的值型別 record）
+// readonly record struct（不可變的實值型別 record）
 public readonly record struct ImmutablePoint(int X, int Y);
 
 class PersonClass

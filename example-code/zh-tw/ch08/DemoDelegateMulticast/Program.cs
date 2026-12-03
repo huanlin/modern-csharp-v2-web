@@ -21,4 +21,5 @@ Console.WriteLine("\n移除「發送郵件」後：");
 notifyAll -= sendMail;
 notifyAll?.Invoke();
 
-Console.ReadKey();
+if (!Console.IsInputRedirected)
+    Console.ReadKey();

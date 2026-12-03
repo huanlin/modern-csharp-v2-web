@@ -50,7 +50,7 @@ foreach (char vowel in vowels)
 
 Console.WriteLine($"foreach removing vowels: \"{string.Concat(query1)}\"");
 
-// Solution 2: Create a copy within for loop
+// Solution 2: Create a copy within the for loop
 IEnumerable<char> query2 = testString;
 for (int i = 0; i < vowels.Length; i++)
 {

@@ -14,6 +14,7 @@ public static class FluentExtensions
     /// </summary>
     public static T Tap<T>(this T obj, Action<T> action)
     {
+        ArgumentNullException.ThrowIfNull(action);
         action(obj);
         return obj;
     }
@@ -23,6 +24,7 @@ public static class FluentExtensions
     /// </summary>
     public static TResult Map<TSource, TResult>(this TSource obj, Func<TSource, TResult> selector)
     {
+        ArgumentNullException.ThrowIfNull(selector);
         return selector(obj);
     }
 

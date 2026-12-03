@@ -1,11 +1,11 @@
-// Demo: Parallel Execution and Timeout Handling
+// Demonstrate concurrent operations and timeout handling
 
-Console.WriteLine("=== Parallel Execution and Task Composition ===\n");
+Console.WriteLine("=== Concurrency and Task composition ===\n");
 
 // --------------------------------------------------------------
-// 1. Sequential Execution (Less efficient)
+// 1. Sequential execution
 // --------------------------------------------------------------
-Console.WriteLine("1. Sequential Execution (Sequential)");
+Console.WriteLine("1. Sequential execution");
 Console.WriteLine(new string('-', 40));
 
 var swatch = System.Diagnostics.Stopwatch.StartNew();
@@ -14,13 +14,13 @@ await DoTaskAsync("Task A", 1000);
 await DoTaskAsync("Task B", 1000);
 
 swatch.Stop();
-Console.WriteLine($"Sequential execution total time: {swatch.ElapsedMilliseconds} ms");
+Console.WriteLine($"Sequential elapsed time: {swatch.ElapsedMilliseconds} ms");
 
 
 // --------------------------------------------------------------
-// 2. Parallel Execution (Task.WhenAll)
+// 2. Concurrent execution (Task.WhenAll)
 // --------------------------------------------------------------
-Console.WriteLine("\n2. Parallel Execution (Task.WhenAll)");
+Console.WriteLine("\n2. Concurrent execution (Task.WhenAll)");
 Console.WriteLine(new string('-', 40));
 
 swatch.Restart();
@@ -31,93 +31,104 @@ var t2 = DoTaskAsync("Task D", 1000);
 await Task.WhenAll(t1, t2);
 
 swatch.Stop();
-Console.WriteLine($"Parallel execution total time: {swatch.ElapsedMilliseconds} ms");
+Console.WriteLine($"Concurrent elapsed time: {swatch.ElapsedMilliseconds} ms");
 
 
-// --------------------------------------------------------------
-// 3. Timeout Handling (Task.WhenAny)
-// --------------------------------------------------------------
-Console.WriteLine("\n3. Timeout Handling (Task.WhenAny)");
-Console.WriteLine(new string('-', 40));
-
+// 3. Stopping a wait does not complete the operation
+var pendingSource = new TaskCompletionSource<string>(
+    TaskCreationOptions.RunContinuationsAsynchronously);
+Task<string> dataTask = pendingSource.Task;
+bool timedOut = false;
 try
 {
-    await GetDataWithTimeoutAsync("http://slow-api.com", 2000);
+    await WaitForDataAsync(dataTask, TimeSpan.Zero);
 }
-catch (TimeoutException ex)
+catch (TimeoutException)
 {
-    Console.WriteLine($"Caught exception: {ex.Message}");
+    timedOut = true;
 }
+if (!timedOut || dataTask.IsCompleted)
+    throw new InvalidOperationException("Timeout must not complete the original operation.");
 
-
-// --------------------------------------------------------------
-// 4. Processing One-by-One (Task.WhenEach) - .NET 9+
-// --------------------------------------------------------------
-Console.WriteLine("\n4. Processing One-by-One (Task.WhenEach) - .NET 9+");
-Console.WriteLine(new string('-', 40));
-
-var tasks = new List<Task<int>>();
-for (int i = 1; i <= 3; i++)
+// Simulate and observe a later operation failure.
+pendingSource.SetException(new InvalidOperationException("Download failed"));
+try { await dataTask; }
+catch (InvalidOperationException ex) when (ex.Message == "Download failed")
 {
-    tasks.Add(ProcessItemAsync(i));
+    Console.WriteLine("Original operation failure observed");
 }
+if (await WaitForDataAsync(Task.FromResult("OK"), TimeSpan.FromSeconds(1)) != "OK")
+    throw new InvalidOperationException("Unexpected success path");
 
-// Use await foreach with Task.WhenEach
-await foreach (var task in Task.WhenEach(tasks))
+// 4. Compare completion strategies without assuming tie order
+using var cts = new CancellationTokenSource();
+cts.Cancel();
+Task<int>[] CreateTasks() =>
+[
+    Task.FromResult(10),
+    Task.FromException<int>(new InvalidOperationException("Test failure")),
+    Task.FromCanceled<int>(cts.Token)
+];
+
+var remaining = new List<Task<int>>(CreateTasks());
+while (remaining.Count > 0)
 {
-    try 
-    {
-        var result = await task;
-        Console.WriteLine($"Processing complete: Result={result}");
-    }
-    catch (Exception ex)
-    {
-        Console.WriteLine($"Processing failed: {ex.Message}");
-    }
+    Task<int> done = await Task.WhenAny(remaining);
+    remaining.Remove(done);
+    await ReportAsync(done);
 }
 
-Console.WriteLine("\n=== Example End ===");
+int count = 0;
+await foreach (Task<int> done in Task.WhenEach(CreateTasks()))
+{
+    await ReportAsync(done);
+    count++;
+}
+if (count != 3) throw new InvalidOperationException("Not all operations were processed");
 
-// ============================================================
-// Simulating Methods
-// ============================================================
+// WhenAll: Fault takes precedence over cancellation
+Task all = Task.WhenAll(CreateTasks());
+try { await all; }
+catch
+{
+    if (!all.IsFaulted || all.Exception?.InnerExceptions.Count != 1)
+        throw new InvalidOperationException("Unexpected WhenAll state");
+}
+if (!all.IsFaulted) throw new InvalidOperationException("WhenAll should be faulted");
 
 async Task DoTaskAsync(string name, int delay)
 {
-    Console.WriteLine($"{name} starting...");
+    Console.WriteLine($"{name} started");
     await Task.Delay(delay);
-    Console.WriteLine($"{name} complete");
+    Console.WriteLine($"{name} completed");
 }
 
-async Task<string> GetDataWithTimeoutAsync(string url, int timeoutMs)
+static async Task<string> WaitForDataAsync(
+    Task<string> dataTask, TimeSpan timeout)
 {
-    Console.WriteLine($"Requesting {url} (Timeout limit: {timeoutMs}ms)...");
+    using var timerCts = new CancellationTokenSource();
+    Task timer = Task.Delay(timeout, timerCts.Token);
 
-    // Simulating a long-running task (3 seconds)
-    Task<string> dataTask = DownloadDataAsync(url);
-    Task timeoutTask = Task.Delay(timeoutMs);
-    
-    // Wait for any task to complete
-    Task winner = await Task.WhenAny(dataTask, timeoutTask);
-    
-    if (winner == timeoutTask)
+    Task winner = await Task.WhenAny(dataTask, timer);
+    if (winner == timer)
+        throw new TimeoutException("Wait timed out");
+
+    timerCts.Cancel(); // Cancel the timer after dataTask completes
+    return await dataTask; // Get result or propagate failure
+}
+
+static async Task ReportAsync(Task<int> task)
+{
+    try
     {
-        throw new TimeoutException("Operation timed out!");
+        Console.WriteLine($"Result: {await task}");
     }
-    
-    // This retrieves the result; if dataTask failed, the exception is rethrown here
-    return await dataTask;
-}
-
-async Task<string> DownloadDataAsync(string url)
-{
-    await Task.Delay(3000); // Simulating slow network (3 seconds)
-    return "Data content";
-}
-
-async Task<int> ProcessItemAsync(int id)
-{
-    var delay = Random.Shared.Next(500, 1500);
-    await Task.Delay(delay);
-    return id * 10;
+    catch (OperationCanceledException) when (task.IsCanceled)
+    {
+        Console.WriteLine("Operation canceled");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"Operation failed: {ex.Message}");
+    }
 }

@@ -1,104 +1,53 @@
-// 示範區域函式（Local Functions）
-
-Console.WriteLine("=== 區域函式 ===\n");
-
-// --------------------------------------------------------------
-// 1. 基本區域函式
-// --------------------------------------------------------------
-Console.WriteLine("1. 基本區域函式");
-Console.WriteLine(new string('-', 40));
-
-Demo();
-
-// --------------------------------------------------------------
-// 2. 區域函式存取外層變數
-// --------------------------------------------------------------
-Console.WriteLine("\n2. 區域函式存取外層變數");
-Console.WriteLine(new string('-', 40));
-
-DemoWithClosure();
-
-// --------------------------------------------------------------
-// 3. 遞迴區域函式
-// --------------------------------------------------------------
-Console.WriteLine("\n3. 遞迴區域函式");
-Console.WriteLine(new string('-', 40));
-
-DemoRecursive();
-
-// --------------------------------------------------------------
-// 4. 迭代器區域函式
-// --------------------------------------------------------------
-Console.WriteLine("\n4. 迭代器區域函式");
-Console.WriteLine(new string('-', 40));
-
-foreach (var num in GetEvenNumbers(1, 10))
+// 觀察迭代器驗證發生的時間
+int[] numbers = [1, 2, 3, 4];
+var delayed = numbers.GetEvenNumbersDeferred(4, 1);
+Console.WriteLine("已建立查詢");
+bool delayedRejected = false;
+try
 {
-    Console.Write($"{num} ");
+    foreach (int n in delayed)
+        Console.WriteLine(n);
 }
-Console.WriteLine();
-
-Console.WriteLine("\n=== 範例結束 ===");
-
-// ============================================================
-// 示範方法
-// ============================================================
-
-void Demo()
+catch (ArgumentException)
 {
-    Console.WriteLine(Add(1, 1));   // 2
-    Console.WriteLine(Add(3, 4));   // 7
-    Console.WriteLine(Add(9, 9));   // 18
-
-    int Add(int m, int n)
-    {
-        return m + n;
-    }
+    delayedRejected = true;
+    Console.WriteLine("列舉時拒絕無效範圍");
 }
+bool immediateRejected = false;
+try { _ = numbers.GetEvenNumbers(4, 1); }
+catch (ArgumentException) { immediateRejected = true; }
+if (!delayedRejected || !immediateRejected ||
+    !numbers.GetEvenNumbers(1, 4).SequenceEqual(new[] { 2, 4 }))
+    throw new InvalidOperationException("驗證時機或查詢結果不符預期。");
 
-void DemoWithClosure()
+public static class EnumerableExtensions
 {
-    int multiplier = 10;  // 外層變數
-
-    Console.WriteLine(Multiply(5));   // 50
-    Console.WriteLine(Multiply(3));   // 30
-
-    int Multiply(int n)
+    public static IEnumerable<int> GetEvenNumbersDeferred(
+        this IEnumerable<int> source, int start, int end)
     {
-        return n * multiplier;  // 直接存取外層變數
-    }
-}
-
-void DemoRecursive()
-{
-    Console.WriteLine($"5! = {Factorial(5)}");   // 120
-    Console.WriteLine($"10! = {Factorial(10)}"); // 3628800
-
-    int Factorial(int n)
-    {
-        if (n <= 1) return 1;
-        return n * Factorial(n - 1);  // 遞迴呼叫
-    }
-}
-
-IEnumerable<int> GetEvenNumbers(int start, int end)
-{
-    ValidateRange(start, end);
-
-    return GetEvenNumbersCore(start, end);
-
-    void ValidateRange(int s, int e)
-    {
-        if (s > e)
+        ArgumentNullException.ThrowIfNull(source);
+        if (start > end)
             throw new ArgumentException("start 不可大於 end");
+
+        foreach (int item in source)
+            if (item >= start && item <= end && item % 2 == 0)
+                yield return item;
     }
 
-    IEnumerable<int> GetEvenNumbersCore(int s, int e)
+    public static IEnumerable<int> GetEvenNumbers(
+        this IEnumerable<int> source, int start, int end)
     {
-        for (int i = s; i <= e; i++)
+        ArgumentNullException.ThrowIfNull(source);
+        if (start > end)
+            throw new ArgumentException("start 不可大於 end");
+
+        return Core(source, start, end);
+
+        static IEnumerable<int> Core(IEnumerable<int> src, int s, int e)
         {
-            if (i % 2 == 0)
-                yield return i;
+            foreach (int item in src)
+                if (item >= s && item <= e && item % 2 == 0)
+                    yield return item;
         }
     }
 }

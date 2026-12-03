@@ -4,7 +4,8 @@ Console.WriteLine("=== using 文の例 ===\n");
 
 // テストファイル作成
 string testFilePath = "test_using.txt";
-File.WriteAllText(testFilePath, "これはテスト内容です\n2 行目\n3 行目");
+File.WriteAllText(testFilePath,
+    "これはテスト内容です\n2 行目\n3 行目");
 
 try
 {
@@ -16,11 +17,14 @@ try
 
     using (var file = File.OpenRead(testFilePath))
     {
-        using (var reader = new StreamReader(file))
+        using (var reader = new StreamReader(file, leaveOpen: true))
         {
             string content = reader.ReadToEnd();
             Console.WriteLine($"読み取り内容:\n{content}");
-        } // reader.Dispose()
+        } // reader.Dispose()。file は開いたまま
+        if (!file.CanRead)
+            throw new InvalidOperationException(
+                "leaveOpen は基になるストリームを開いたままにします。");
     } // file.Dispose()
 
     Console.WriteLine("ファイルは自動的にクローズされました\n");
@@ -41,7 +45,8 @@ try
 
     CopyFileContent(testFilePath, "test_copy.txt");
 
-    Console.WriteLine($"コピー内容:\n{File.ReadAllText("test_copy.txt")}");
+    Console.WriteLine(
+        $"コピー内容:\n{File.ReadAllText("test_copy.txt")}");
 
     // --------------------------------------------------------------
     // 4. 非同期リソース解放（await using）
@@ -52,7 +57,8 @@ try
     await WriteFileWithAsyncDispose("test_async.txt");
 
     // 書き込み結果を確認
-    Console.WriteLine($"書き込み後の内容:\n{File.ReadAllText("test_async.txt")}");
+    Console.WriteLine(
+        $"書き込み後の内容:\n{File.ReadAllText("test_async.txt")}");
 
     // --------------------------------------------------------------
     // 5. 解放順序（LIFO）
@@ -78,7 +84,8 @@ try
     {
         Console.WriteLine("例外を捕捉");
     }
-    Console.WriteLine("（例外が発生してもリソースは正しく解放される）\n");
+    Console.WriteLine(
+        "（例外が発生してもリソースは正しく解放される）\n");
 }
 finally
 {
@@ -99,11 +106,12 @@ static void ReadFileWithUsingDeclaration(string path)
 {
     // using 宣言: メソッド終了時に自動解放
     using var file = File.OpenRead(path);
-    using var reader = new StreamReader(file);
+    using var reader = new StreamReader(file, leaveOpen: true);
 
     string firstLine = reader.ReadLine() ?? "";
     Console.WriteLine($"1行目: {firstLine}");
-    Console.WriteLine("（メソッド終了時に file と reader が自動解放される）\n");
+    Console.WriteLine(
+        "（メソッド終了時に file と reader が自動解放される）\n");
 }
 
 static void CopyFileContent(string sourcePath, string destPath)
@@ -120,7 +128,8 @@ static async Task WriteFileWithAsyncDispose(string path)
     byte[] data = System.Text.Encoding.UTF8.GetBytes(
         "このテキストは FileStream を通じて非同期に書き込まれます。\n");
 
-    // IAsyncDisposable を実装する FileStream に直接 await using を適用
+    // IAsyncDisposable を実装する FileStream に直接 await using
+    // を適用
     await using var stream = new FileStream(
         path,
         FileMode.Create,
@@ -130,7 +139,8 @@ static async Task WriteFileWithAsyncDispose(string path)
         useAsync: true);
 
     await stream.WriteAsync(data);
-    Console.WriteLine($"非同期書き込み完了。{data.Length} バイトを書き込みました");
+    Console.WriteLine(
+        $"非同期書き込み完了。{data.Length} バイトを書き込みました");
     Console.WriteLine("（メソッドを抜けると FileStream.DisposeAsync が呼ばれ、flush/close が非同期に行われる）\n");
 }
 

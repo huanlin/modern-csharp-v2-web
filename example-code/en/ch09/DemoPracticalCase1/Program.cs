@@ -20,7 +20,8 @@ Console.WriteLine("\nUndo twice:");
 manager.Undo();
 manager.Undo();
 
-Console.ReadKey();
+if (!Console.IsInputRedirected)
+    Console.ReadKey();
 
 // ============================================================
 // Helper Classes
@@ -56,8 +57,9 @@ public class CommandManager
     {
         if (_history.Count > 0)
         {
-            var command = _history.Pop();
+            var command = _history.Peek();
             command.Undo();
+            _history.Pop();
         }
     }
 }

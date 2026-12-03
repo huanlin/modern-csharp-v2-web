@@ -9,17 +9,17 @@ Console.WriteLine("1. Extending Interfaces");
 Console.WriteLine(new string('-', 40));
 
 // string implements IEnumerable<char>
-char firstChar = "Seattle".First();
-Console.WriteLine($"\"Seattle\".First() = '{firstChar}'");
+char firstChar = "Seattle".FirstItem();
+Console.WriteLine($"\"Seattle\".FirstItem() = '{firstChar}'");
 
 // Array also implements IEnumerable<T>
-int firstNumber = new[] { 1, 2, 3 }.First();
-Console.WriteLine($"[1, 2, 3].First() = {firstNumber}");
+int firstNumber = new[] { 1, 2, 3 }.FirstItem();
+Console.WriteLine($"[1, 2, 3].FirstItem() = {firstNumber}");
 
 // List<T> also implements IEnumerable<T>
 var myList = new List<string> { "Apple", "Banana", "Cherry" };
-string firstItem = myList.First();
-Console.WriteLine($"myList.First() = \"{firstItem}\"");
+string firstItem = myList.FirstItem();
+Console.WriteLine($"myList.FirstItem() = \"{firstItem}\"");
 
 // --------------------------------------------------------------
 // 2. Generic Extension Methods
@@ -79,8 +79,9 @@ Console.WriteLine("\n=== Example End ===");
 
 public static class EnumerableExtensions
 {
-    public static T First<T>(this IEnumerable<T> sequence)
+    public static T FirstItem<T>(this IEnumerable<T> sequence)
     {
+        ArgumentNullException.ThrowIfNull(sequence);
         foreach (T element in sequence)
             return element;
         throw new InvalidOperationException("No items in sequence!");
@@ -101,6 +102,7 @@ public static class StringExtensions
 
     public static string Truncate(this string? value, int maxLength)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(maxLength);
         if (value == null) return string.Empty;
         return value.Length <= maxLength ? value : value.Substring(0, maxLength);
     }

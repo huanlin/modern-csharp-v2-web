@@ -1,33 +1,33 @@
-﻿// 示範重複求值的陷阱
-
-Console.WriteLine("=== 5. 重複求值的陷阱 ===");
-Console.WriteLine(new string('-', 40));
-
-var items = new List<int> { 1, 2, 3 };
-var transformed = items.Select(n =>
+﻿// 觀察實際投影值、重複列舉及具體化
+List<int> numbers = [1, 2, 3];
+int calls = 0;
+var query = numbers.Select(n =>
 {
-    Console.WriteLine($"  [計算] {n} * 10");
+    calls++;  // 只用於觀察執行次數
     return n * 10;
 });
 
-Console.WriteLine("第一次呼叫 Count()：");
-Console.WriteLine($"  結果：{transformed.Count()}");
+foreach (int value in query)
+    Console.Write($"{value} ");
+Console.WriteLine($"｜計算次數：{calls}");
 
-Console.WriteLine("\n第二次呼叫 Count()：");
-Console.WriteLine($"  結果：{transformed.Count()}");
+numbers.Add(4);
 
-Console.WriteLine("\n（注意：每次都重新執行計算！）");
+foreach (int value in query)
+    Console.Write($"{value} ");
+Console.WriteLine($"｜計算次數：{calls}");
+if (calls != 7)
+    throw new InvalidOperationException("重複列舉結果不符預期。");
 
-// 解決方法
-Console.WriteLine("\n使用 ToList() 固定結果：");
-var materialized = items.Select(n =>
-{
-    Console.WriteLine($"  [計算] {n} * 10");
-    return n * 10;
-}).ToList();
+var results = query.ToList();
+numbers.Add(5);
 
-Console.WriteLine($"第一次 Count：{materialized.Count}");
-Console.WriteLine($"第二次 Count：{materialized.Count}");
-Console.WriteLine("（只計算一次）");
+foreach (int value in results)
+    Console.Write($"{value} ");
+Console.WriteLine($"｜計算次數：{calls}");
+if (calls != 11 || !results.SequenceEqual(new[] { 10, 20, 30, 40 }))
+    throw new InvalidOperationException("具體化結果不符預期。");
 
-Console.WriteLine("\n=== 範例結束 ===");
+// Count 可能直接取得數量；不假設 selector 一定執行。
+int beforeCount = calls;
+Console.WriteLine($"Count：{query.Count()}，額外計算次數：{calls - beforeCount}");

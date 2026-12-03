@@ -1,19 +1,62 @@
-﻿using System;
+using System.Runtime.CompilerServices;
+using System.Diagnostics;
 
-Console.WriteLine("=== DemoAsyncStreams ===");
-
-await foreach (var number in GenerateSequenceAsync())
+int cleanupCount = 0;
+var clock = Stopwatch.StartNew();
+var batch = await GetBatchAsync();
+Console.WriteLine($"Batch received: {clock.ElapsedMilliseconds} ms");
+clock.Restart();
+var values = new List<int>();
+await foreach (int number in GenerateSequenceAsync())
 {
-    Console.WriteLine($"Received {number} at {DateTime.Now:HH:mm:ss.fff}");
+    values.Add(number);
+    Console.WriteLine($"Received {number}: {clock.ElapsedMilliseconds} ms");
 }
+if (!values.SequenceEqual(batch) || cleanupCount != 1)
+    throw new InvalidOperationException("Unexpected full enumeration result");
 
-Console.WriteLine("Done!");
+await foreach (int number in GenerateSequenceAsync()) { break; }
+if (cleanupCount != 2) throw new InvalidOperationException("Missing cleanup after break");
 
-static async IAsyncEnumerable<int> GenerateSequenceAsync()
+using var cts = new CancellationTokenSource();
+bool canceled = false;
+try
 {
+    await foreach (int n in GenerateSequenceAsync().WithCancellation(cts.Token))
+        cts.Cancel(); // Cancel after the first item; no timer dependency
+}
+catch (OperationCanceledException) when (cts.IsCancellationRequested)
+{
+    canceled = true;
+}
+if (!canceled || cleanupCount != 3)
+    throw new InvalidOperationException("Unexpected cancellation or cleanup result");
+
+static async Task<List<int>> GetBatchAsync()
+{
+    var result = new List<int>();
     for (int i = 0; i < 5; i++)
     {
-        await Task.Delay(500); // Simulate asynchronous work
-        yield return i;
+        await Task.Delay(100);
+        result.Add(i);
+    }
+    return result;
+}
+
+async IAsyncEnumerable<int> GenerateSequenceAsync(
+    [EnumeratorCancellation] CancellationToken token = default)
+{
+    try
+    {
+        for (int i = 0; i < 5; i++)
+        {
+            await Task.Delay(100, token);
+            yield return i;
+        }
+    }
+    finally
+    {
+        cleanupCount++;
+        Console.WriteLine("Enumeration ended; clean up source");
     }
 }

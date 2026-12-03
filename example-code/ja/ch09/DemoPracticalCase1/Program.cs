@@ -7,8 +7,10 @@ var manager = new CommandManager();
 var counter = 0;
 
 var incrementCommand = new Command(
-    execute: () => { counter++; Console.WriteLine($"  実行: counter = {counter}"); },
-    undo: () => { counter--; Console.WriteLine($"  Undo: counter = {counter}"); }
+    execute: () => { counter++; Console.WriteLine(
+        $"  実行: counter = {counter}"); },
+    undo: () => { counter--; Console.WriteLine(
+        $"  Undo: counter = {counter}"); }
 );
 
 manager.ExecuteCommand(incrementCommand);
@@ -19,7 +21,8 @@ Console.WriteLine("\n2 回 Undo:");
 manager.Undo();
 manager.Undo();
 
-Console.ReadKey();
+if (!Console.IsInputRedirected)
+    Console.ReadKey();
 
 // ============================================================
 // ヘルパークラス
@@ -54,8 +57,9 @@ public class CommandManager
     {
         if (_history.Count > 0)
         {
-            var command = _history.Pop();
+            var command = _history.Peek();
             command.Undo();
+            _history.Pop();
         }
     }
 }

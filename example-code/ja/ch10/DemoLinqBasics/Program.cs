@@ -7,7 +7,8 @@ var employees = GetEmployees();
 Console.WriteLine("従業員データ:");
 foreach (var e in employees)
 {
-    Console.WriteLine($"  {e.Name}, {e.Department}, ${e.Salary:N0}, {e.Age} 歳");
+    Console.WriteLine(
+        $"  {e.Name}, {e.Department}, ${e.Salary:N0}, {e.Age} 歳");
 }
 
 // --------------------------------------------------------------
@@ -41,7 +42,8 @@ var summaries = employees.Select(e => new
 Console.WriteLine("\n給与と税額:");
 foreach (var s in summaries)
 {
-    Console.WriteLine($"  {s.Name}: 給与 ${s.Salary:N0}, 税額 ${s.Tax:N0}");
+    Console.WriteLine(
+        $"  {s.Name}: 給与 ${s.Salary:N0}, 税額 ${s.Tax:N0}");
 }
 
 // --------------------------------------------------------------
@@ -81,7 +83,7 @@ var departments = employees.Select(e => e.Department).Distinct();
 Console.WriteLine($"部門一覧: {string.Join(", ", departments)}");
 
 // --------------------------------------------------------------
-// 6. Query Syntax vs Method Syntax
+// 6. クエリ構文とメソッド構文
 // --------------------------------------------------------------
 Console.WriteLine("\n6. Query Syntax vs Method Syntax");
 Console.WriteLine(new string('-', 40));
@@ -96,8 +98,10 @@ var methodResult = employees
     .OrderBy(e => e.Name)
     .Select(e => e.Name);
 
-Console.WriteLine($"Query Syntax 結果: {string.Join(", ", queryResult)}");
-Console.WriteLine($"Method Syntax 結果: {string.Join(", ", methodResult)}");
+Console.WriteLine(
+    $"Query Syntax 結果: {string.Join(", ", queryResult)}");
+Console.WriteLine(
+    $"Method Syntax 結果: {string.Join(", ", methodResult)}");
 
 Console.WriteLine("\n=== 例の終了 ===");
 
@@ -119,4 +123,5 @@ static List<Employee> GetEmployees() =>
 // データモデル
 // ============================================================
 
-public record Employee(string Name, string Department, decimal Salary, int Age);
+public record Employee(string Name, string Department, decimal Salary,
+    int Age);

@@ -1,6 +1,6 @@
 # BenchmarkAllocation
 
-This project is the micro-benchmark for Chapter 13, Section 13.6, comparing temporary allocation strategies for 128 integers: heap allocation (`new int[128]`), stack allocation (`stackalloc int[128]`), and collection expression assignment to `Span<int>` (`Span<int> span = [.. source]`).
+This project contains the microbenchmark for Chapter 13, Section 13.6, comparing temporary allocation strategies for 128 integers: heap allocation (`new int[128]`), stack allocation (`stackalloc int[128]`), and assignment of a collection expression to `Span<int>` (`Span<int> span = [.. source]`).
 
 ## How to Run
 
@@ -35,5 +35,5 @@ BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.9278/25H2/2025Update/HudsonValle
 | CollectionExpressionSpan | 120.53 ns | 1.811 ns | 1.694 ns |  1.00 |    0.02 | 0.0427 |     536 B |        1.00 |
 ```
 
-> **Note**: This benchmark illustrates that assigning a collection expression to `Span<T>` in this scenario still resulted in heap allocation (536 B), rather than zero-allocation stack allocation. When deterministic stack allocation is required, prefer the explicit `stackalloc` syntax.
+> **Note**: This benchmark illustrates that assigning a collection expression to `Span<T>` in this scenario still resulted in heap allocation (536 B), rather than using stack storage without a heap allocation. When deterministic stack allocation is required, prefer the explicit `stackalloc` syntax.
 

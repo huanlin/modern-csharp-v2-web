@@ -11,6 +11,6 @@ Console.WriteLine($"\nLatitude: {coords.Lat}, Longitude: {coords.Lon}");
 
 static (double Lat, double Lon) GetCoordinates(string address)
 {
-    // Simulate Map API query
+    // Simulate a map API query
     return (25.0330, 121.5654);
 }

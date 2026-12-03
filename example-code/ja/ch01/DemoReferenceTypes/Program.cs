@@ -1,10 +1,10 @@
-// デモ: 参照型（Reference Type）の参照挙動
+// デモ: 参照型の参照コピー
 
 Console.WriteLine("=== 参照型の参照挙動 ===");
 
 var user1 = new User { Name = "Alice" };
 var user2 = user1;   // 参照をコピー（同じオブジェクトを指す）
-user2.Name = "Bob"; // user2 を変更すると user1 にも反映される
+user2.Name = "Bob"; // user2 を通じたオブジェクトの変更は user1 からも見える
 
 Console.WriteLine($"user1.Name = {user1.Name}");  // Bob
 Console.WriteLine($"user2.Name = {user2.Name}");  // Bob
@@ -24,7 +24,7 @@ arr2[0] = 999;
 Console.WriteLine($"arr1[0] = {arr1[0]}");  // 999（影響あり）
 Console.WriteLine("結論: 配列は参照型なので、arr2 = arr1 は参照先アドレスのコピーになる");
 
-// シンプルな class 定義
+// 簡単なクラスの定義
 class User
 {
     public string Name { get; set; } = "";

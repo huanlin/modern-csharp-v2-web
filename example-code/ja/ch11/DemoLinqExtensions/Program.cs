@@ -1,94 +1,86 @@
-// デモ: LINQ の拡張
-// LINQ 自体が拡張メソッドで実装されており、独自演算子も追加できる。
+string?[] names = ["Alice", null, "Bob", null, "Charlie"];
+IEnumerable<string> validNames = names.WhereNotNull();
+var numbers = Enumerable.Range(1, 10);
+foreach (var batch in numbers.Batch(3))
+    Console.WriteLine(string.Join(", ", batch));
 
-// 独自 LINQ 拡張メソッド
+var sampled = Enumerable.Range(1, 12).TakeEvery(3);
+Console.WriteLine(string.Join(", ", sampled));
+if (!sampled.SequenceEqual(new[] { 1, 4, 7, 10 }) ||
+    !numbers.TakeEvery(1).SequenceEqual(numbers) ||
+    Array.Empty<int>().TakeEvery(3).Any() ||
+    !validNames.SequenceEqual(new[] { "Alice", "Bob", "Charlie" }) ||
+    !numbers.Batch(3).SelectMany(x => x).SequenceEqual(numbers))
+    throw new InvalidOperationException(
+        "LINQ 拡張の結果が予想と異なります。");
+
+bool stepRejected = false, sizeRejected = false;
+try { _ = numbers.TakeEvery(0); }
+catch (ArgumentOutOfRangeException) { stepRejected = true; }
+try { _ = numbers.Batch(0); }
+catch (ArgumentOutOfRangeException) { sizeRejected = true; }
+if (!stepRejected || !sizeRejected)
+    throw new InvalidOperationException(
+        "不正な引数は呼び出し時に拒否する必要があります。");
+
 public static class LinqExtensions
 {
-    /// <summary>
-    /// null 要素を除外し、非 null の要素のみ返す。
-    /// </summary>
-    public static IEnumerable<T> WhereNotNull<T>(this IEnumerable<T?> source)
+    public static IEnumerable<T> WhereNotNull<T>(
+        this IEnumerable<T?> source)
         where T : class
     {
-        return source.Where(x => x != null)!;
+        ArgumentNullException.ThrowIfNull(source);
+        return source.OfType<T>();
     }
 
-    /// <summary>
-    /// シーケンスを指定サイズごとのバッチに分割する。
-    /// </summary>
-    public static IEnumerable<IEnumerable<T>> Batch<T>(this IEnumerable<T> source, int batchSize)
+    public static IEnumerable<IEnumerable<T>> Batch<T>(
+        this IEnumerable<T> source, int batchSize)
     {
-        if (batchSize <= 0)
-            throw new ArgumentException("バッチサイズは 0 より大きくする必要があります。", nameof(batchSize));
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(batchSize);
+        return Core(source, batchSize);
 
-        var batch = new List<T>(batchSize);
-        foreach (var item in source)
+        static IEnumerable<IEnumerable<T>> Core(IEnumerable<T> src,
+            int size)
         {
-            batch.Add(item);
-            if (batch.Count == batchSize)
+            var batch = new List<T>();
+            foreach (T item in src)
             {
+                batch.Add(item);
+                if (batch.Count == size)
+                {
+                    yield return batch;
+                    batch = new List<T>();
+                }
+            }
+            if (batch.Count > 0)
                 yield return batch;
-                batch = new List<T>(batchSize);
+        }
+    }
+
+    public static IEnumerable<T> TakeEvery<T>(
+        this IEnumerable<T> source, int step)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(step);
+
+        return Core(source, step);
+
+        static IEnumerable<T> Core(IEnumerable<T> src, int interval)
+        {
+            int remaining = 0;
+            foreach (T item in src)
+            {
+                if (remaining == 0)
+                {
+                    yield return item;
+                    remaining = interval - 1;
+                }
+                else
+                {
+                    remaining--;
+                }
             }
         }
-
-        if (batch.Count > 0)
-            yield return batch;
-    }
-
-    /// <summary>
-    /// シーケンスから N 個おきの要素を取得する。
-    /// </summary>
-    public static IEnumerable<T> TakeEvery<T>(this IEnumerable<T> source, int step)
-    {
-        if (step <= 0)
-            throw new ArgumentException("step は 0 より大きくする必要があります。", nameof(step));
-
-        int index = 0;
-        foreach (var item in source)
-        {
-            if (index % step == 0)
-                yield return item;
-            index++;
-        }
-    }
-}
-
-// デモ用メインプログラム
-public class Program
-{
-    public static void Main()
-    {
-        Console.WriteLine("=== LINQ 拡張デモ ===\n");
-
-        // シナリオ 1: WhereNotNull - null の除外
-        Console.WriteLine("シナリオ 1: WhereNotNull - null 要素の除外");
-        var names = new[] { "Alice", null, "Bob", null, "Charlie" };
-        Console.WriteLine($"  元データ: {string.Join(", ", names.Select(n => n ?? "null"))}");
-        var validNames = names.WhereNotNull().ToList();
-        Console.WriteLine($"  フィルタ結果: {string.Join(", ", validNames)}\n");
-
-        // シナリオ 2: Batch - バッチ分割
-        Console.WriteLine("シナリオ 2: Batch - シーケンスをバッチ分割");
-        var numbers = Enumerable.Range(1, 10);
-        Console.WriteLine($"  元データ: {string.Join(", ", numbers)}");
-        Console.WriteLine("  3 件ずつに分割:");
-        foreach (var batch in numbers.Batch(3))
-        {
-            Console.WriteLine($"    [{string.Join(", ", batch)}]");
-        }
-
-        // シナリオ 3: TakeEvery - 間引き取得
-        Console.WriteLine("\nシナリオ 3: TakeEvery - N 個おきに取得");
-        var items = Enumerable.Range(1, 12);
-        Console.WriteLine($"  元データ: {string.Join(", ", items)}");
-        var sampled = items.TakeEvery(3).ToList();
-        Console.WriteLine($"  3 個おきの要素: {string.Join(", ", sampled)}");
-
-        // 解説
-        Console.WriteLine("\n=== 解説 ===");
-        Console.WriteLine("これらの拡張メソッドは LINQ に機能を追加する方法を示している。");
-        Console.WriteLine("注: .NET 6+ には Chunk（Batch に近い概念だが、戻り値は配列）が標準搭載。");
-        Console.WriteLine("独自拡張はプロジェクト固有のクエリロジックに適している。");
     }
 }

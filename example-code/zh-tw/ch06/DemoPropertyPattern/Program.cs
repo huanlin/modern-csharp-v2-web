@@ -33,7 +33,7 @@ foreach (Person person in people)
 }
 
 // --------------------------------------------------------------
-// 2. 在 Switch 表達式中使用
+// 2. 在 switch 運算式中使用
 // --------------------------------------------------------------
 Console.WriteLine("\n2. 在 Switch 表達式中使用");
 Console.WriteLine(new string('-', 40));
@@ -101,6 +101,32 @@ foreach (Person person in people)
     Console.WriteLine(description);
 }
 
+// 6. 比較三種 null 檢查寫法
+Console.WriteLine("\n6. 與其他 null 檢查寫法比較");
+Person?[] cases =
+[
+    new Person("Adult", 18, new Address("Taipei", "Daan")),
+    new Person("Minor", 17, new Address("Taipei", "Daan")),
+    new Person("Other city", 30, new Address("Kaohsiung", "Zuoying")),
+    new Person("No address", 30, null),
+    null
+];
+
+bool[] expected = [true, false, false, false, false];
+
+for (int i = 0; i < cases.Length; i++)
+{
+    Person? person = cases[i];
+    bool traditional = person is not null && person.Address is not null &&
+        person.Address.City == "Taipei" && person.Age >= 18;
+    bool conditional = person?.Address?.City == "Taipei" && person?.Age >= 18;
+    bool property = person is { Address.City: "Taipei", Age: >= 18 };
+
+    Console.WriteLine($"{person?.Name ?? "(null)"}: {traditional}, {conditional}, {property}");
+    if (traditional != expected[i] || conditional != expected[i] || property != expected[i])
+        throw new InvalidOperationException("null 檢查結果不符預期。");
+}
+
 Console.WriteLine("\n=== 範例結束 ===");
 
 // ============================================================
@@ -138,4 +164,4 @@ static string DescribePerson(Person person) => person switch
 
 public record Address(string City, string District);
 
-public record Person(string Name, int Age, Address Address);
+public record Person(string Name, int Age, Address? Address);

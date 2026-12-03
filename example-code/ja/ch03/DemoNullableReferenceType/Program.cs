@@ -6,11 +6,13 @@ Console.WriteLine("=== 3.4 Null 許容参照型 ===\n");
 
 // 基本概念: string と string?
 Console.WriteLine("[非 Nullable 参照型 vs Nullable 参照型]");
-string nonNullable = "こんにちは";  // null 不可
+string nonNullable = "こんにちは";  // null 非許容の参照型（null の代入には警告が出る）
 string? nullable = null;             // null 可
 
-Console.WriteLine($"string nonNullable = \"{nonNullable}\"（null 不可）");
-Console.WriteLine($"string? nullable = {nullable ?? "null"}（null 可）");
+Console.WriteLine(
+    $"string nonNullable = \"{nonNullable}\"（null 不可）");
+Console.WriteLine(
+    $"string? nullable = {nullable ?? "null"}（null 可）");
 
 // コンパイラのフロー解析
 Console.WriteLine("\n[コンパイラのフロー解析]");
@@ -49,8 +51,10 @@ ProcessWithIsPattern("Pattern matching test");
 // null 許容抑制演算子 (!)
 Console.WriteLine("\n[null 許容抑制演算子 !]");
 string? maybeNull = GetLegacyRequiredValue();
-// シグネチャ上は string? でも、外部契約によりこの呼び出しでは値があると分かっている
-string definitelyNotNull = maybeNull!;  // コンパイラに「この経路では null ではない」と伝える
+// シグネチャ上は string? でも、
+// 外部契約によりこの呼び出しでは値があると分かっている
+string definitelyNotNull =
+    maybeNull!;  // コンパイラに「この経路では null ではない」と伝える
 Console.WriteLine($"maybeNull! = \"{definitelyNotNull}\"");
 
 // API 設計の実例
@@ -89,7 +93,8 @@ else
 
 if (userService.TryGetUser(999, out var notFoundTryUser))
 {
-    Console.WriteLine($"TryGetUser(999) 成功: {notFoundTryUser.Name}");
+    Console.WriteLine(
+        $"TryGetUser(999) 成功: {notFoundTryUser.Name}");
 }
 else
 {
@@ -109,7 +114,8 @@ class User
 
 class UserNotFoundException : Exception
 {
-    public UserNotFoundException(int id) : base($"ユーザー ID が見つかりません: {id}") { }
+    public UserNotFoundException(
+        int id) : base($"ユーザー ID が見つかりません: {id}") { }
 }
 
 class UserService
@@ -120,7 +126,7 @@ class UserService
         new User { Id = 2, Name = "Bob", Nickname = null }
     };
 
-    // 戻り値は null 不可。見つからない場合は例外
+    // 戻り値は非 null を想定。見つからない場合は例外をスロー
     public User GetUser(int id)
     {
         var user = _users.Find(u => u.Id == id);
@@ -130,9 +136,10 @@ class UserService
     // 戻り値は null 可。見つからない場合は null
     public User? FindUser(string email)
     {
-        // 簡易例: culture 依存の ToLower() を避けて比較する
+        // 簡易例: カルチャに依存する ToLower() を避けて比較する
         return _users.Find(u =>
-            string.Equals($"{u.Name}@example.com", email, StringComparison.OrdinalIgnoreCase));
+            string.Equals($"{u.Name}@example.com", email,
+                StringComparison.OrdinalIgnoreCase));
     }
 
     // TryGet パターン: [NotNullWhen] 属性を利用

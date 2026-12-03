@@ -1,5 +1,11 @@
 ﻿// Demo: Raw String Literals (C# 11+)
 
+var legacyJson = @"{
+    ""name"": ""Michael"",
+    ""age"": 50,
+    ""path"": ""C:\\Windows\\System32""
+}";
+
 var json = """
     {
         "name": "Michael",
@@ -7,6 +13,11 @@ var json = """
         "path": "C:\\Windows\\System32"
     }
     """;
+Console.WriteLine(
+    $"Both strings are equal: {legacyJson == json}");
+if (legacyJson != json)
+    throw new InvalidOperationException(
+        "The JSON strings differ.");
 Console.WriteLine("Raw String Literal (JSON):");
 Console.WriteLine(json);
 

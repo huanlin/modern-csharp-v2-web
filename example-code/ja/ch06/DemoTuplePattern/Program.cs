@@ -1,9 +1,9 @@
-// デモ: Position パターンと Tuple パターン
+// デモ: 位置指定パターンと タプル パターン
 
 Console.WriteLine("=== タプルパターンと位置パターンの例 ===\n");
 
 // --------------------------------------------------------------
-// 1. 基本的な Tuple パターン
+// 1. 基本的な タプル パターン
 // --------------------------------------------------------------
 Console.WriteLine("1. 基本的なタプルパターン");
 Console.WriteLine(new string('-', 40));
@@ -17,7 +17,7 @@ foreach (var (x, y) in points)
 }
 
 // --------------------------------------------------------------
-// 2. record で Position パターン
+// 2. record で 位置指定パターン
 // --------------------------------------------------------------
 Console.WriteLine("\n2. record で位置パターン");
 Console.WriteLine(new string('-', 40));
@@ -38,7 +38,7 @@ foreach (Point p in recordPoints)
 }
 
 // --------------------------------------------------------------
-// 3. Position パターンで値をキャプチャ
+// 3. 位置指定パターンで値をキャプチャ
 // --------------------------------------------------------------
 Console.WriteLine("\n3. 位置パターンで値をキャプチャ");
 Console.WriteLine(new string('-', 40));
@@ -74,11 +74,13 @@ foreach (DoorAction action in actions)
 
     if (previousState == currentState)
     {
-        Console.WriteLine($"  操作 {action}: 無効（{currentState} のまま）");
+        Console.WriteLine(
+            $"  操作 {action}: 無効（{currentState} のまま）");
     }
     else
     {
-        Console.WriteLine($"  操作 {action}: {previousState} -> {currentState}");
+        Console.WriteLine(
+            $"  操作 {action}: {previousState} -> {currentState}");
     }
 }
 

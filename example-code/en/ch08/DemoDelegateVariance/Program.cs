@@ -32,7 +32,8 @@ sa("hello world");
 ObjectRetriever or = RetrieveString;  // Legal: string is more specific than object
 Console.WriteLine($"  Retrieved: {or()}");
 
-Console.ReadKey();
+if (!Console.IsInputRedirected)
+    Console.ReadKey();
 
 // ============================================================
 // Helper Methods

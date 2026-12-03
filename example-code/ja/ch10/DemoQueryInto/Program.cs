@@ -1,18 +1,21 @@
-// デモ: into キーワードによる継続クエリ
+// 同じ射影とフィルタリングのクエリ構成を比較する
+string[] names = [" Tom ", " Al ", "Harry", " Mary ", "Jay"];
 
-Console.WriteLine("=== 'into' キーワードの例 ===\n");
+var query1 = from n in names
+             select n.Trim();
+query1 = from n in query1
+         where n.Length > 2
+         orderby n
+         select n;
 
-string[] names = ["Tom", "Dick", "Harry", "Mary", "Jay"];
+var query2 = from n in names
+             select n.Trim()
+             into trimmed
+             where trimmed.Length > 2
+             orderby trimmed
+             select trimmed;
 
-var result = from n in names
-             select n.Replace("a", "").Replace("e", "")
-                     .Replace("i", "").Replace("o", "").Replace("u", "")
-             into noVowel
-             where noVowel.Length > 2
-             orderby noVowel
-             select noVowel;
-
-Console.WriteLine($"元データ: {string.Join(", ", names)}");
-Console.WriteLine($"母音除去後に長さ > 2: {string.Join(", ", result)}");
-
-Console.WriteLine("\n=== 例の終了 ===");
+if (!query1.SequenceEqual(query2))
+    throw new InvalidOperationException(
+        "クエリ結果が一致しません。");
+Console.WriteLine(string.Join(", ", query2));

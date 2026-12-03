@@ -8,7 +8,8 @@ Console.WriteLine(new string('-', 40));
 var pair = new KeyValuePair<string, int>("Age", 30);
 Console.WriteLine($"{pair.Key}: {pair.Value}");
 
-Console.WriteLine("\n2. カスタム ジェネリック構造体 MyPair<TKey, TValue>");
+Console.WriteLine(
+    "\n2. カスタム ジェネリック構造体 MyPair<TKey, TValue>");
 Console.WriteLine(new string('-', 40));
 
 var pair2 = new MyPair<string, decimal>("Price", 99.99m);

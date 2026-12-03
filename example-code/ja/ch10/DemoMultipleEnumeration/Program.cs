@@ -1,32 +1,37 @@
-// デモ: Multiple Enumeration の落とし穴
-
-Console.WriteLine("=== 5. 複数回列挙の落とし穴 ===");
-Console.WriteLine(new string('-', 40));
-
-var items = new List<int> { 1, 2, 3 };
-var transformed = items.Select(n =>
+// 射影値、再列挙、実体化を観察する
+List<int> numbers = [1, 2, 3];
+int calls = 0;
+var query = numbers.Select(n =>
 {
-    Console.WriteLine($"  [計算] {n} * 10");
+    calls++;  // 実行回数の観察用
     return n * 10;
 });
 
-Console.WriteLine("Count() 1回目:");
-Console.WriteLine($"  結果: {transformed.Count()}");
+foreach (int value in query)
+    Console.Write($"{value} ");
+Console.WriteLine($"｜計算回数: {calls}");
 
-Console.WriteLine("\nCount() 2回目:");
-Console.WriteLine($"  結果: {transformed.Count()}");
+numbers.Add(4);
 
-Console.WriteLine("\n（毎回再計算される）");
+foreach (int value in query)
+    Console.Write($"{value} ");
+Console.WriteLine($"｜計算回数: {calls}");
+if (calls != 7)
+    throw new InvalidOperationException(
+        "再列挙の結果が予想と異なります。");
 
-Console.WriteLine("\nToList() で実体化する解決策:");
-var materialized = items.Select(n =>
-{
-    Console.WriteLine($"  [計算] {n} * 10");
-    return n * 10;
-}).ToList();
+var results = query.ToList();
+numbers.Add(5);
 
-Console.WriteLine($"Count 1回目: {materialized.Count}");
-Console.WriteLine($"Count 2回目: {materialized.Count}");
-Console.WriteLine("（計算は1回だけ）");
+foreach (int value in results)
+    Console.Write($"{value} ");
+Console.WriteLine($"｜計算回数: {calls}");
+if (calls != 11 || !results.SequenceEqual(new[] { 10, 20, 30, 40 }))
+    throw new InvalidOperationException(
+        "実体化の結果が予想と異なります。");
 
-Console.WriteLine("\n=== 例の終了 ===");
+// Count は件数を直接取得する場合があり、
+// セレクターの実行は保証されない。
+int beforeCount = calls;
+Console.WriteLine(
+    $"Count: {query.Count()}、追加の計算回数: {calls - beforeCount}");

@@ -1,6 +1,6 @@
 # BenchmarkParser
 
-此專案為第 13 章 13.1 節之字串解析效能微基準測試（micro-benchmark），比較傳統 `string.Substring` 搭配 `int.Parse`（造成堆積記憶體配置）與 `ReadOnlySpan<char>` 切片直接解析（零配置）的效能與記憶體開銷。
+此專案為第 13 章 13.2 節之字串解析效能微基準測試（micro-benchmark），比較傳統 `string.Substring` 搭配 `int.Parse`（造成堆積記憶體配置）與 `ReadOnlySpan<char>` 切片直接解析（此測試的成功解析路徑無額外配置）的效能與記憶體開銷。
 
 ## 執行方式
 
@@ -34,5 +34,5 @@ BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.9278/25H2/2025Update/HudsonValle
 | SpanParsing      | 12.93 ns | 0.190 ns | 0.178 ns | 13.01 ns |  0.75 |    0.20 |      - |         - |        0.00 |
 ```
 
-> **說明**：書稿表格中的 `ParseLegacy` 與 `ParseModern` 即對應此處的 `SubstringParsing` 與 `SpanParsing`。在不同硬體環境上執行時，時間絕對值會有所增減，請以「SpanParsing 完全消除記憶體配置（0 B vs 32 B）」為主要觀察指標。
+> **說明**：書稿表格中的 `ParseLegacy` 與 `ParseModern` 即對應此處的 `SubstringParsing` 與 `SpanParsing`。在不同硬體環境上執行時，時間絕對值會有所增減，請以「本次量測中 SpanParsing 的配置量為 0 B，而 SubstringParsing 為 32 B」為主要觀察指標。
 

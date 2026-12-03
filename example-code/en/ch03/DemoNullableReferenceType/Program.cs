@@ -6,7 +6,7 @@ Console.WriteLine("=== 3.4 Nullable Reference Types ===\n");
 
 // Core Concept: string vs string?
 Console.WriteLine("[Non-nullable vs Nullable Reference Type]");
-string nonNullable = "Hello";       // Cannot be null
+string nonNullable = "Hello";       // Non-nullable reference type; null assignments produce warnings
 string? nullable = null;            // Can be null
 
 Console.WriteLine($"string nonNullable = \"{nonNullable}\" (cannot be null)");
@@ -120,7 +120,7 @@ class UserService
         new User { Id = 2, Name = "Bob", Nickname = null }
     };
     
-    // Return value cannot be null; throws exception if not found
+    // Return value is expected to be non-null; throws an exception if not found
     public User GetUser(int id)
     {
         var user = _users.Find(u => u.Id == id);

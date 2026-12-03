@@ -1,33 +1,33 @@
-﻿// Demo: Multiple Enumeration Trap
-
-Console.WriteLine("=== 5. Multiple Enumeration Trap ===");
-Console.WriteLine(new string('-', 40));
-
-var items = new List<int> { 1, 2, 3 };
-var transformed = items.Select(n =>
+﻿// Observe projected values, repeated enumeration and materialization
+List<int> numbers = [1, 2, 3];
+int calls = 0;
+var query = numbers.Select(n =>
 {
-    Console.WriteLine($"  [Calculating] {n} * 10");
+    calls++;  // Diagnostic counter only
     return n * 10;
 });
 
-Console.WriteLine("First call to Count():");
-Console.WriteLine($"  Result: {transformed.Count()}");
+foreach (int value in query)
+    Console.Write($"{value} ");
+Console.WriteLine($"| Calls: {calls}");
 
-Console.WriteLine("\nSecond call to Count():");
-Console.WriteLine($"  Result: {transformed.Count()}");
+numbers.Add(4);
 
-Console.WriteLine("\n(Note: The calculation is re-executed every time!)");
+foreach (int value in query)
+    Console.Write($"{value} ");
+Console.WriteLine($"| Calls: {calls}");
+if (calls != 7)
+    throw new InvalidOperationException("Unexpected re-enumeration result.");
 
-// Solution
-Console.WriteLine("\nUsing ToList() to materialize the result:");
-var materialized = items.Select(n =>
-{
-    Console.WriteLine($"  [Calculating] {n} * 10");
-    return n * 10;
-}).ToList();
+var results = query.ToList();
+numbers.Add(5);
 
-Console.WriteLine($"First Count: {materialized.Count}");
-Console.WriteLine($"Second Count: {materialized.Count}");
-Console.WriteLine("(Calculated only once)");
+foreach (int value in results)
+    Console.Write($"{value} ");
+Console.WriteLine($"| Calls: {calls}");
+if (calls != 11 || !results.SequenceEqual(new[] { 10, 20, 30, 40 }))
+    throw new InvalidOperationException("Unexpected materialization result.");
 
-Console.WriteLine("\n=== Example End ===");
+// Count may get the count directly; selector calls are not guaranteed.
+int beforeCount = calls;
+Console.WriteLine($"Count: {query.Count()}, additional calls: {calls - beforeCount}");

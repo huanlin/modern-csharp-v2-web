@@ -1,4 +1,4 @@
-// デモ: デリゲートの型互換性と分散
+// デモ: デリゲートの型互換性と共変性・反変性
 
 // 1. デリゲート型互換性
 Console.WriteLine("1. デリゲート型互換性");
@@ -23,14 +23,16 @@ sa("こんにちは、世界");
 ObjectRetriever or = RetrieveString;
 Console.WriteLine($"  取得値: {or()}");
 
-Console.ReadKey();
+if (!Console.IsInputRedirected)
+    Console.ReadKey();
 
 // ============================================================
 // ヘルパーメソッド
 // ============================================================
 
 static void SayHello() => Console.WriteLine("  こんにちは!");
-static void ActOnObject(object o) => Console.WriteLine($"  オブジェクト処理: {o}");
+static void ActOnObject(object o) =>
+    Console.WriteLine($"  オブジェクト処理: {o}");
 static string RetrieveString() => "これは文字列です";
 
 // ============================================================

@@ -10,12 +10,15 @@ public static class EnumerableExtensions
         public bool IsEmpty => !source.Any();
     }
     
-    // 参照型制約付き拡張: 入力は null を含められるが、出力は非 null 参照型シーケンス
-    extension<TSource>(IEnumerable<TSource?> source) where TSource : class
+    // 参照型制約付き拡張: 入力は null を含められるが、出力は非 null
+    // 参照型シーケンス
+    extension<TSource>(
+        IEnumerable<TSource?> source) where TSource : class
     {
         public IEnumerable<TSource> WhereNotNull()
         {
-            return source.Where(x => x is not null)!;
+            ArgumentNullException.ThrowIfNull(source);
+            return source.OfType<TSource>();
         }
     }
     
@@ -47,13 +50,15 @@ public class Program
     {
         Console.WriteLine("=== C# 14 静的拡張メンバーデモ ===\n");
 
-        // シナリオ 1: 拡張インスタンスメンバー（オブジェクト経由で呼ぶ）
+        // シナリオ 1:
+        // 拡張インスタンスメンバー（オブジェクト経由で呼ぶ）
         Console.WriteLine("シナリオ 1: 拡張インスタンスメンバー");
         var numbers = new[] { 1, 2, 3 };
         Console.WriteLine($"  numbers.IsEmpty = {numbers.IsEmpty}");
         
         var emptyList = Array.Empty<int>();
-        Console.WriteLine($"  emptyList.IsEmpty = {emptyList.IsEmpty}\n");
+        Console.WriteLine(
+            $"  emptyList.IsEmpty = {emptyList.IsEmpty}\n");
 
         // シナリオ 2: 拡張 static メンバー（型名で呼ぶ）
         Console.WriteLine("シナリオ 2: 拡張 static メンバー");
@@ -67,16 +72,22 @@ public class Program
 
         // シナリオ 3: 拡張演算子（+ 構文）
         Console.WriteLine("シナリオ 3: 拡張演算子");
-        var list1 = new[] { "a", "b" };
-        var list2 = new[] { "c", "d" };
+        IEnumerable<string> list1 = new[] { "a", "b" };
+        IEnumerable<string> list2 = new[] { "c", "d" };
         var merged = list1 + list2;
         Console.WriteLine($"  [\"a\",\"b\"] + [\"c\",\"d\"] = [{string.Join(", ", merged)}]\n");
 
         // シナリオ 4: WhereNotNull（null を除外して要素型も絞り込む）
-        Console.WriteLine("シナリオ 4: null を除外して要素型を絞り込む");
+        Console.WriteLine(
+            "シナリオ 4: null を除外して要素型を絞り込む");
         var names = new[] { "Alice", null, "Bob", null };
-        var validNames = names.WhereNotNull();
-        Console.WriteLine($"  null 除外後: [{string.Join(", ", validNames)}]");
+        IEnumerable<string> validNames = names.WhereNotNull();
+        Console.WriteLine(
+            $"  null 除外後: [{string.Join(", ", validNames)}]");
+        if (!validNames.SequenceEqual(new[] { "Alice", "Bob" }) ||
+            !merged.SequenceEqual(new[] { "a", "b", "c", "d" }))
+            throw new InvalidOperationException(
+                "拡張メンバーの結果が予想と異なります。");
 
         // 解説
         Console.WriteLine("\n=== 解説 ===");

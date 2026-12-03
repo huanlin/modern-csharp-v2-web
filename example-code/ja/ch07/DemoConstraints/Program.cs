@@ -25,7 +25,8 @@ Console.WriteLine(new string('-', 40));
 
 var refContainer = new RefContainer<string>();
 refContainer.Value = "こんにちは";
-Console.WriteLine($"RefContainer<string>.Value = {refContainer.Value}");
+Console.WriteLine(
+    $"RefContainer<string>.Value = {refContainer.Value}");
 
 var valContainer = new ValContainer<int>();
 valContainer.Value = 42;
@@ -140,5 +141,6 @@ public struct EquatablePoint : IEquatable<EquatablePoint>
     public int X { get; set; }
     public int Y { get; set; }
 
-    public bool Equals(EquatablePoint other) => X == other.X && Y == other.Y;
+    public bool Equals(EquatablePoint other) => X == other.X &&
+        Y == other.Y;
 }

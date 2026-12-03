@@ -1,104 +1,57 @@
-// デモ: ローカル関数
-
-Console.WriteLine("=== ローカル関数 ===\n");
-
-// --------------------------------------------------------------
-// 1. 基本的なローカル関数
-// --------------------------------------------------------------
-Console.WriteLine("1. 基本的なローカル関数");
-Console.WriteLine(new string('-', 40));
-
-Demo();
-
-// --------------------------------------------------------------
-// 2. 外側変数へアクセスするローカル関数（クロージャ）
-// --------------------------------------------------------------
-Console.WriteLine("\n2. 外側変数へアクセスするローカル関数");
-Console.WriteLine(new string('-', 40));
-
-DemoWithClosure();
-
-// --------------------------------------------------------------
-// 3. 再帰ローカル関数
-// --------------------------------------------------------------
-Console.WriteLine("\n3. 再帰ローカル関数");
-Console.WriteLine(new string('-', 40));
-
-DemoRecursive();
-
-// --------------------------------------------------------------
-// 4. イテレータローカル関数
-// --------------------------------------------------------------
-Console.WriteLine("\n4. イテレータローカル関数");
-Console.WriteLine(new string('-', 40));
-
-foreach (var num in GetEvenNumbers(1, 10))
+// イテレーターの引数検証が行われるタイミングを確認する
+int[] numbers = [1, 2, 3, 4];
+var delayed = numbers.GetEvenNumbersDeferred(4, 1);
+Console.WriteLine("クエリを作成した");
+bool delayedRejected = false;
+try
 {
-    Console.Write($"{num} ");
+    foreach (int n in delayed)
+        Console.WriteLine(n);
 }
-Console.WriteLine();
-
-Console.WriteLine("\n=== 例の終了 ===");
-
-// ============================================================
-// デモ用メソッド
-// ============================================================
-
-void Demo()
+catch (ArgumentException)
 {
-    Console.WriteLine(Add(1, 1));   // 2
-    Console.WriteLine(Add(3, 4));   // 7
-    Console.WriteLine(Add(9, 9));   // 18
-
-    int Add(int m, int n)
-    {
-        return m + n;
-    }
+    delayedRejected = true;
+    Console.WriteLine("列挙時に不正な範囲を拒否");
 }
+bool immediateRejected = false;
+try { _ = numbers.GetEvenNumbers(4, 1); }
+catch (ArgumentException) { immediateRejected = true; }
+if (!delayedRejected || !immediateRejected ||
+    !numbers.GetEvenNumbers(1, 4).SequenceEqual(new[] { 2, 4 }))
+    throw new InvalidOperationException(
+        "検証時期または結果が予想と異なります。");
 
-void DemoWithClosure()
+public static class EnumerableExtensions
 {
-    int multiplier = 10;  // 外側変数
-
-    Console.WriteLine(Multiply(5));   // 50
-    Console.WriteLine(Multiply(3));   // 30
-
-    int Multiply(int n)
+    public static IEnumerable<int> GetEvenNumbersDeferred(
+        this IEnumerable<int> source, int start, int end)
     {
-        return n * multiplier;  // 外側変数へ直接アクセス
-    }
-}
+        ArgumentNullException.ThrowIfNull(source);
+        if (start > end)
+            throw new ArgumentException(
+                "start は end 以下でなければなりません");
 
-void DemoRecursive()
-{
-    Console.WriteLine($"5! = {Factorial(5)}");   // 120
-    Console.WriteLine($"10! = {Factorial(10)}"); // 3628800
-
-    int Factorial(int n)
-    {
-        if (n <= 1) return 1;
-        return n * Factorial(n - 1);  // 再帰呼び出し
-    }
-}
-
-IEnumerable<int> GetEvenNumbers(int start, int end)
-{
-    ValidateRange(start, end);
-
-    return GetEvenNumbersCore(start, end);
-
-    void ValidateRange(int s, int e)
-    {
-        if (s > e)
-            throw new ArgumentException("start は end 以下である必要があります。");
+        foreach (int item in source)
+            if (item >= start && item <= end && item % 2 == 0)
+                yield return item;
     }
 
-    IEnumerable<int> GetEvenNumbersCore(int s, int e)
+    public static IEnumerable<int> GetEvenNumbers(
+        this IEnumerable<int> source, int start, int end)
     {
-        for (int i = s; i <= e; i++)
+        ArgumentNullException.ThrowIfNull(source);
+        if (start > end)
+            throw new ArgumentException(
+                "start は end 以下でなければなりません");
+
+        return Core(source, start, end);
+
+        static IEnumerable<int> Core(IEnumerable<int> src, int s,
+            int e)
         {
-            if (i % 2 == 0)
-                yield return i;
+            foreach (int item in src)
+                if (item >= s && item <= e && item % 2 == 0)
+                    yield return item;
         }
     }
 }

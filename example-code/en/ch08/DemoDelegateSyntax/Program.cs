@@ -6,7 +6,8 @@ Console.WriteLine(new string('-', 40));
 
 // Using delegate (Calculate delegate type is defined at the bottom of the file)
 Calculate add = (x, y) => x + y;
-Calculate multiply = (x, y) => x * y;
+Calculate multiply = Multiply;
+static int Multiply(int x, int y) => x * y;
 
 Console.WriteLine($"add(10, 5) = {add(10, 5)}");
 Console.WriteLine($"multiply(10, 5) = {multiply(10, 5)}");
@@ -45,14 +46,19 @@ fruits.Add("Mango");
 fruits.Add("Banana");
 
 // Find a string ending with "go"
-string? result = fruits.Find(s => s.EndsWith("go"));
+static bool EndsWithGo(string s) => s.EndsWith("go");
+string? result = fruits.Find(EndsWithGo);
+if (result != "Mango" || fruits.Find(s => s.EndsWith("go")) != result ||
+    multiply(6, 7) != 42)
+    throw new InvalidOperationException("Unexpected delegate result.");
 Console.WriteLine($"Fruit ending with 'go': {result}");
 
 // Find a string containing 'a'
 result = fruits.Find(s => s.Contains('a'));
 Console.WriteLine($"Fruit containing 'a': {result}");
 
-Console.ReadKey();
+if (!Console.IsInputRedirected)
+    Console.ReadKey();
 
 // ============================================================
 // Delegate Type Declarations

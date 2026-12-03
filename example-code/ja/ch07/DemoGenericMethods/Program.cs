@@ -18,7 +18,8 @@ Console.WriteLine(new string('-', 40));
 util.Print(3.14);
 util.Print("型推論が機能します");
 
-Console.WriteLine("\n3. メソッドレベルとクラスレベルの型パラメーター");
+Console.WriteLine(
+    "\n3. メソッドレベルとクラスレベルの型パラメーター");
 Console.WriteLine(new string('-', 40));
 
 var demo = new Demo<int>();
@@ -26,7 +27,8 @@ demo.Method1(42);
 demo.Method2("こんにちは");
 demo.Method3("隠された T");
 
-Console.WriteLine("\n4. ジェネリック拡張メソッド");
+Console.WriteLine(
+    "\n4. ジェネリック拡張メソッド（第 11 章の発展内容）");
 Console.WriteLine(new string('-', 40));
 
 var numbers = new List<int> { 1, 2, 3 };

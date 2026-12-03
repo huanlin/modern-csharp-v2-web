@@ -9,13 +9,15 @@ Console.WriteLine("1. null 合体演算子内の throw");
 Console.WriteLine(new string('-', 40));
 
 string? nullableInput = "こんにちは";
-string result1 = nullableInput ?? throw new ArgumentNullException(nameof(nullableInput));
+string result1 = nullableInput ??
+    throw new ArgumentNullException(nameof(nullableInput));
 Console.WriteLine($"結果: {result1}");
 
 try
 {
     string? nullInput = null;
-    string result2 = nullInput ?? throw new ArgumentNullException(nameof(nullInput));
+    string result2 = nullInput ??
+        throw new ArgumentNullException(nameof(nullInput));
 }
 catch (ArgumentNullException ex)
 {
@@ -32,7 +34,8 @@ string ValidateInput(string? input) =>
     input != null ? input.Trim() :
     throw new ArgumentNullException(nameof(input));
 
-Console.WriteLine($"'  test  ' の検証: '{ValidateInput("  test  ")}'");
+Console.WriteLine(
+    $"'  test  ' の検証: '{ValidateInput("  test  ")}'");
 
 try
 {
@@ -67,7 +70,8 @@ try
 }
 catch (NotImplementedException)
 {
-    Console.WriteLine("未実装メソッド呼び出し: NotImplementedException を送出");
+    Console.WriteLine(
+        "未実装メソッド呼び出し: NotImplementedException を送出");
 }
 
 // --------------------------------------------------------------
@@ -99,7 +103,8 @@ string GetColorName(int colorCode) => colorCode switch
     1 => "Red",
     2 => "Green",
     3 => "Blue",
-    _ => throw new ArgumentOutOfRangeException(nameof(colorCode), $"未知の色コード: {colorCode}")
+    _ => throw new ArgumentOutOfRangeException(nameof(colorCode),
+        $"未知の色コード: {colorCode}")
 };
 
 Console.WriteLine($"色コード 1: {GetColorName(1)}");
@@ -123,7 +128,8 @@ Console.WriteLine("\n=== 例の終了 ===");
 public class Calculator
 {
     public int Divide(int a, int b) =>
-        b != 0 ? a / b : throw new DivideByZeroException("除数は 0 にできません");
+        b != 0 ? a / b : throw new DivideByZeroException(
+            "除数は 0 にできません");
 
     public void NotImplementedMethod() =>
         throw new NotImplementedException("このメソッドは未実装です");

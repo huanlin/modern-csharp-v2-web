@@ -11,4 +11,5 @@
   <Project Path="DemoEquality/DemoEquality.csproj" />
   <Project Path="DemoImmutableCollections/DemoImmutableCollections.csproj" />
   <Project Path="DemoUnionTypes/DemoUnionTypes.csproj" />
+  <Project Path="DemoUnionJson/DemoUnionJson.csproj" />
 </Solution>

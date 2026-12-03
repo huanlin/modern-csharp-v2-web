@@ -75,7 +75,7 @@ Console.WriteLine($"FindUser(\"alice@example.com\"): {foundUser?.Name ?? "找不
 var notFoundUser = userService.FindUser("nonexistent@example.com");
 Console.WriteLine($"FindUser(\"nonexistent@example.com\"): {notFoundUser?.Name ?? "找不到"}");
 
-// TryGetUser 模式與 [NotNullWhen] 屬性
+// TryGetUser 模式與 [NotNullWhen] attribute
 Console.WriteLine("\n【TryGetUser 模式與 NotNullWhen 屬性】");
 if (userService.TryGetUser(1, out var tryUser))
 {
@@ -120,14 +120,14 @@ class UserService
         new User { Id = 2, Name = "Bob", Nickname = null }
     };
     
-    // 返回值不可為 null：找不到就拋出異常
+    // 回傳值不可為 null：找不到就拋出例外
     public User GetUser(int id)
     {
         var user = _users.Find(u => u.Id == id);
         return user ?? throw new UserNotFoundException(id);
     }
     
-    // 返回值可為 null：找不到就返回 null
+    // 回傳值可為 null：找不到就傳回 null
     public User? FindUser(string email)
     {
         // 簡化範例：用 email 比對 name，並避免 culture-sensitive 的 ToLower()
@@ -135,7 +135,7 @@ class UserService
             string.Equals($"{u.Name}@example.com", email, StringComparison.OrdinalIgnoreCase));
     }
     
-    // TryGet 模式：使用 [NotNullWhen] 屬性
+    // TryGet 模式：使用 [NotNullWhen] attribute
     public bool TryGetUser(int id, [NotNullWhen(true)] out User? user)
     {
         user = _users.Find(u => u.Id == id);

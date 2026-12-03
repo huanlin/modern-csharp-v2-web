@@ -6,9 +6,12 @@ namespace BenchmarkSearchValues;
 [MemoryDiagnoser]
 public class SearchValuesBenchmarks
 {
-    private const string Text = "The quick brown fox jumps over the lazy dog";
-    private static readonly char[] VowelsArray = "aeiouAEIOU".ToCharArray();
-    private static readonly SearchValues<char> VowelsSearchValues = SearchValues.Create("aeiouAEIOU");
+    private const string Text =
+        "The quick brown fox jumps over the lazy dog";
+    private static readonly char[] VowelsArray =
+        "aeiouAEIOU".ToCharArray();
+    private static readonly SearchValues<char> VowelsSearchValues =
+        SearchValues.Create("aeiouAEIOU");
 
     [Benchmark(Baseline = true, Description = "CountVowels(char[])")]
     public int CountVowelsArray()
@@ -22,7 +25,8 @@ public class SearchValuesBenchmarks
         return CountVowels(Text.AsSpan(), VowelsSearchValues);
     }
 
-    private static int CountVowels(ReadOnlySpan<char> text, ReadOnlySpan<char> vowels)
+    private static int CountVowels(ReadOnlySpan<char> text,
+        ReadOnlySpan<char> vowels)
     {
         int count = 0;
         int pos = 0;
@@ -42,7 +46,8 @@ public class SearchValuesBenchmarks
         return count;
     }
 
-    private static int CountVowels(ReadOnlySpan<char> text, SearchValues<char> vowels)
+    private static int CountVowels(ReadOnlySpan<char> text,
+        SearchValues<char> vowels)
     {
         int count = 0;
         int pos = 0;

@@ -55,7 +55,7 @@ Console.WriteLine($"\"Hello\"?[0] = {firstChar}");
 Console.WriteLine("空字串若直接使用 str?[0]，仍可能發生索引超出範圍。");
 Console.WriteLine($"FirstCharOrNull(\"\") = {FirstCharOrNull("")?.ToString() ?? "null"}");
 
-// 鏈式調用（短路行為）
+// 串接呼叫（短路行為）
 Console.WriteLine("\n【鏈式調用】");
 Customer? customer = new Customer { Name = "Alice", Orders = new List<Order> { new Order { Amount = 100 } } };
 int? orderCount = customer?.Orders?.Count;

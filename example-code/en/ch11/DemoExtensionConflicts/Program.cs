@@ -1,5 +1,5 @@
-﻿// Demo: Conflict Resolution Between Extension Methods
-// When multiple extension methods have compatible signatures, C# picks the one with the more specific parameter type.
+// Demo: Conflict Resolution Between Extension Methods
+// Candidate discovery and overload resolution use compile-time types.
 
 // Extension methods for string type
 public static class StringHelper
@@ -11,7 +11,7 @@ public static class StringHelper
     }
 }
 
-// Extension methods for object type (more generalized)
+// Extension methods for object type (more general)
 public static class ObjectHelper
 {
     public static bool IsCapitalized(this object obj)
@@ -51,7 +51,8 @@ public class Program
         // Precedence rules summary
         Console.WriteLine("=== Precedence Rules ===");
         Console.WriteLine("1. Instance method > Extension method");
-        Console.WriteLine("2. Specific type (class/struct) > Interface");
-        Console.WriteLine("3. More specific type > More generalized type");
+        Console.WriteLine("2. Find extension candidates in the current scope");
+        Console.WriteLine("3. Use compile-time types and overload resolution to select the best candidate");
+        Console.WriteLine("If no unique best candidate exists, the call produces CS0121.");
     }
 }

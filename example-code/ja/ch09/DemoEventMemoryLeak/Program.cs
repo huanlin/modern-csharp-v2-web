@@ -10,8 +10,10 @@ Console.WriteLine(new string('-', 40));
 
 var publisher = new Publisher();
 
-void Handler1(object? sender, EventArgs e) => Console.WriteLine("  ハンドラー 1");
-void Handler2(object? sender, EventArgs e) => Console.WriteLine("  ハンドラー 2");
+void Handler1(object? sender,
+    EventArgs e) => Console.WriteLine("  ハンドラー 1");
+void Handler2(object? sender,
+    EventArgs e) => Console.WriteLine("  ハンドラー 2");
 
 publisher.SomethingHappened += Handler1;
 publisher.SomethingHappened += Handler2;

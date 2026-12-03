@@ -1,6 +1,6 @@
 # BenchmarkArrayPool
 
-This project is the micro-benchmark for Chapter 13, Section 13.5, measuring the performance and allocation overhead of `new byte[4096]` compared with `ArrayPool<byte>.Shared.Rent/Return`.
+This project contains the microbenchmark for Chapter 13, Section 13.5, measuring the performance and allocation overhead of `new byte[4096]` compared with `ArrayPool<byte>.Shared.Rent/Return`.
 
 ## How to Run
 
@@ -34,5 +34,5 @@ BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.9278/25H2/2025Update/HudsonValle
 | ArrayPoolRentReturn |  10.51 ns | 0.048 ns | 0.040 ns |  0.09 |    0.00 |      - |         - |        0.00 |
 ```
 
-> **Note**: This benchmark measures only the raw rent and return invocation overhead. It does not include buffer zeroing (`clearArray: true`), I/O, or actual data processing. Do not assume this micro-benchmark speedup directly translates into end-to-end workload gains. The primary real-world advantage of `ArrayPool<T>` is eliminating the 4,120-byte heap allocation, significantly lowering GC pressure under high-throughput workloads.
+> **Note**: This benchmark measures only the cost of renting and returning a buffer. It does not include buffer zeroing (`clearArray: true`), I/O, or actual data processing. Do not assume this microbenchmark speedup directly translates into end-to-end workload gains. The measured rent-and-return path avoided the 4,120-byte heap allocation. In practice, pooling can reduce repeated allocations and GC pressure, but pool misses may still allocate.
 

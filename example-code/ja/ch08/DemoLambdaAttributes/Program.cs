@@ -8,9 +8,11 @@ Console.WriteLine("=== C# ラムダ新機能の例 ===\n");
 // --------------------------------------------------------------
 Console.WriteLine("1. ラムダへの属性付与（C# 10）");
 
-var func = [Description("これはテストです")] () => { Console.WriteLine("ラムダ実行中..."); };
+var func = [Description("これはテストです")] () =>
+    { Console.WriteLine("ラムダ実行中..."); };
 
-var add = ([Description("第1オペランド")] int a, [Description("第2オペランド")] int b) => a + b;
+var add = ([Description("第1オペランド")] int a,
+    [Description("第2オペランド")] int b) => a + b;
 
 var getMessage = [return: NotNull] () => "こんにちは";
 
@@ -19,27 +21,32 @@ Console.WriteLine($"1 + 2 = {add(1, 2)}");
 Console.WriteLine($"メッセージ: {getMessage()}");
 
 var methodInfo = func.Method;
-var attr = methodInfo.GetCustomAttributes(typeof(DescriptionAttribute), false).FirstOrDefault() as DescriptionAttribute;
+var attr =
+    methodInfo.GetCustomAttributes(typeof(DescriptionAttribute),
+    false).FirstOrDefault() as DescriptionAttribute;
 Console.WriteLine($"ラムダの属性: {attr?.Description}");
 
 var paramsInfo = add.Method.GetParameters();
 foreach (var p in paramsInfo)
 {
-    var pAttr = p.GetCustomAttributes(typeof(DescriptionAttribute), false).FirstOrDefault() as DescriptionAttribute;
+    var pAttr = p.GetCustomAttributes(typeof(DescriptionAttribute),
+        false).FirstOrDefault() as DescriptionAttribute;
     Console.WriteLine($"引数 {p.Name} の属性: {pAttr?.Description}");
 }
 
 // --------------------------------------------------------------
-// 2. ラムダ既定引数（C# 12）
+// 2. ラムダ式のパラメーターの既定値（C# 12）
 // --------------------------------------------------------------
 Console.WriteLine("\n2. ラムダ既定引数（C# 12）");
 
-var print = (string message = "世界") => Console.WriteLine($"こんにちは、{message}!");
+var print = (string message = "世界") =>
+    Console.WriteLine($"こんにちは、{message}!");
 
 print();
 print("C# 12");
 
-var format = (string text, bool uppercase = false, string prefix = ">> ") =>
+var format = (string text, bool uppercase = false,
+    string prefix = ">> ") =>
 {
     var result = prefix + text;
     return uppercase ? result.ToUpper() : result;

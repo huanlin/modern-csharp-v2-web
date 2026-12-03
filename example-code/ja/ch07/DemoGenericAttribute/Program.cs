@@ -1,8 +1,10 @@
 Console.WriteLine("=== C# 11 Generic Attribute の例 ===\n");
 
-// Generic Attribute 利用
+// ジェネリック属性の使用
 var method = typeof(MyClass).GetMethod(nameof(MyClass.Method));
-var attr = method?.GetCustomAttributes(typeof(GenericAttribute<string>), false).FirstOrDefault() as GenericAttribute<string>;
+var attr =
+    method?.GetCustomAttributes(typeof(GenericAttribute<string>),
+    false).FirstOrDefault() as GenericAttribute<string>;
 
 if (attr != null)
 {
@@ -16,7 +18,7 @@ else
 
 Console.WriteLine("\n=== 例の終了 ===");
 
-// Generic Attribute 定義（C# 11）
+// ジェネリック属性の定義（C# 11）
 public class GenericAttribute<T> : Attribute
 {
     public GenericAttribute()

@@ -15,7 +15,7 @@ list[0].Move(5, 5);  // 透過 IList<T> 索引子存取時，修改的是「複�
 
 Console.WriteLine($"{list[0].X}, {list[0].Y}"); // "10, 20"
 
-// ✗ 不建議：可變的 struct
+// ✘ 不建議：可變的 struct
 public struct MutablePoint
 {
     public int X;

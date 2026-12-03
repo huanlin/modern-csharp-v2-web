@@ -11,6 +11,18 @@ Console.WriteLine($"呼叫前: {DescribeExecutionEnvironment()}");
 
 await DownloadFileAsync("file1.txt");
 
+// 使用可由呼叫端完成的 Task，避免用計時器猜測順序。
+var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+Task<string> pending = GetMessageAsync(gate.Task);
+if (pending.IsCompleted) throw new InvalidOperationException("應仍在等待");
+Console.WriteLine("呼叫端：已取得 Task");
+gate.SetResult();
+if (await pending != "Hello World") throw new InvalidOperationException("結果錯誤");
+
+Task<string> completed = GetMessageAsync(Task.CompletedTask);
+if (!completed.IsCompletedSuccessfully || await completed != "Hello World")
+    throw new InvalidOperationException("同步完成路徑錯誤");
+
 // --------------------------------------------------------------
 // 2. CPU 密集型操作 (Task.Run)
 // --------------------------------------------------------------
@@ -75,4 +87,13 @@ string DescribeExecutionEnvironment()
 {
     var syncContext = SynchronizationContext.Current?.GetType().Name ?? "<null>";
     return $"Thread={Environment.CurrentManagedThreadId}, SyncContext={syncContext}";
+}
+
+static async Task<string> GetMessageAsync(Task wait)
+{
+    string prefix = "Hello";
+    Console.WriteLine("方法：await 之前");
+    await wait;
+    Console.WriteLine("方法：await 之後");
+    return prefix + " World";
 }

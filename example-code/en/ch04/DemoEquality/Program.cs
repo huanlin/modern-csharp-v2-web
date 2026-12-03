@@ -20,10 +20,20 @@ var dict = new Dictionary<Person, string>();
 dict[p1] = "First";
 Console.WriteLine($"dict[p1]: {dict[p1]}");
 Console.WriteLine($"dict[p2]: {dict[p2]}");  // Found! Because both Equals and GetHashCode are consistent
- Console.WriteLine(); Console.WriteLine("=== HashCode.Combine Demo ==="); Console.WriteLine($"p1.GetHashCode(): {p1.GetHashCode()}"); Console.WriteLine($"p2.GetHashCode(): {p2.GetHashCode()}"); Console.WriteLine($"HashCode same: {p1.GetHashCode() == p2.GetHashCode()}");
+Console.WriteLine();
+Console.WriteLine("=== HashCode.Combine Demo ===");
+Console.WriteLine($"p1.GetHashCode(): {p1.GetHashCode()}");
+Console.WriteLine($"p2.GetHashCode(): {p2.GetHashCode()}");
+Console.WriteLine($"HashCode same: {p1.GetHashCode() == p2.GetHashCode()}");
+
+if (p1 != p2 || !p1.Equals((object)p2) ||
+    p1.GetHashCode() != p2.GetHashCode() ||
+    dict[p2] != "First" || r1 != r2 || p1 == null)
+    throw new InvalidOperationException(
+        "Equality check failed.");
 
 // Class with manually implemented value equality
-public class Person : IEquatable<Person>
+public sealed class Person : IEquatable<Person>
 {
     public string Name { get; }
     public int Age { get; }

@@ -9,7 +9,7 @@ var service = new CachedDataService();
 // --------------------------------------------------------------
 Console.WriteLine("1. First call (Cache Miss)");
 
-// Convert ValueTask to Task so we can inspect its state; if you need reuse, convert it first
+// Convert ValueTask to Task so we can inspect its state; if you need to reuse the result, convert it once
 Task<int> t1 = service.GetDataAsync(1).AsTask(); 
 
 Console.WriteLine($"Task completed? {t1.IsCompleted}");
@@ -34,6 +34,7 @@ Console.WriteLine("\n=== Example End ===");
 
 public class CachedDataService
 {
+    // Sequential calls only; cache access is not thread-safe.
     private Dictionary<int, int> _cache = new();
 
     public ValueTask<int> GetDataAsync(int id)
@@ -47,7 +48,7 @@ public class CachedDataService
         }
 
         // 2. Cache miss (Cold Path)
-        // Perform real asynchronous I/O, which will create a Task
+        // Simulate asynchronous I/O using a Task
         Console.WriteLine("-> Cache miss, reading from database...");
         return new ValueTask<int>(FetchFromDbAsync(id));
     }

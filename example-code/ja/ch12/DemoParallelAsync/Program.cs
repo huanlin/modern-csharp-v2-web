@@ -1,123 +1,143 @@
-// デモ: 並列実行とタイムアウト制御
+// 並行実行とタイムアウト処理の例
 
-Console.WriteLine("=== 並列実行と Task 合成 ===\n");
+Console.WriteLine("=== 並行実行と Task の合成 ===\n");
 
 // --------------------------------------------------------------
-// 1. 逐次実行（効率が低い）
+// 1. 逐次実行
 // --------------------------------------------------------------
 Console.WriteLine("1. 逐次実行");
 Console.WriteLine(new string('-', 40));
 
 var swatch = System.Diagnostics.Stopwatch.StartNew();
 
-await DoTaskAsync("タスク A", 1000);
-await DoTaskAsync("タスク B", 1000);
+await DoTaskAsync("Task A", 1000);
+await DoTaskAsync("Task B", 1000);
 
 swatch.Stop();
-Console.WriteLine($"逐次実行の合計時間: {swatch.ElapsedMilliseconds} ms");
+Console.WriteLine($"逐次実行時間: {swatch.ElapsedMilliseconds} ms");
 
 
 // --------------------------------------------------------------
-// 2. 並列実行（Task.WhenAll）
+// 2. 並行実行 (Task.WhenAll)
 // --------------------------------------------------------------
-Console.WriteLine("\n2. 並列実行（Task.WhenAll）");
+Console.WriteLine("\n2. 並行実行 (Task.WhenAll)");
 Console.WriteLine(new string('-', 40));
 
 swatch.Restart();
 
-var t1 = DoTaskAsync("タスク C", 1000);
-var t2 = DoTaskAsync("タスク D", 1000);
+var t1 = DoTaskAsync("Task C", 1000);
+var t2 = DoTaskAsync("Task D", 1000);
 
 await Task.WhenAll(t1, t2);
 
 swatch.Stop();
-Console.WriteLine($"並列実行の合計時間: {swatch.ElapsedMilliseconds} ms");
+Console.WriteLine($"並行実行時間: {swatch.ElapsedMilliseconds} ms");
 
 
-// --------------------------------------------------------------
-// 3. タイムアウト制御（Task.WhenAny）
-// --------------------------------------------------------------
-Console.WriteLine("\n3. タイムアウト制御（Task.WhenAny）");
-Console.WriteLine(new string('-', 40));
-
+// 3. 待機をやめても操作は完了しない
+var pendingSource = new TaskCompletionSource<string>(
+    TaskCreationOptions.RunContinuationsAsynchronously);
+Task<string> dataTask = pendingSource.Task;
+bool timedOut = false;
 try
 {
-    await GetDataWithTimeoutAsync("http://slow-api.com", 2000);
+    await WaitForDataAsync(dataTask, TimeSpan.Zero);
 }
-catch (TimeoutException ex)
+catch (TimeoutException)
 {
-    Console.WriteLine($"例外を捕捉: {ex.Message}");
+    timedOut = true;
 }
+if (!timedOut || dataTask.IsCompleted)
+    throw new InvalidOperationException(
+        "タイムアウトで元の操作が完了してはいけません。");
 
-
-// --------------------------------------------------------------
-// 4. 1 件ずつ処理（Task.WhenEach） - .NET 9+
-// --------------------------------------------------------------
-Console.WriteLine("\n4. 1 件ずつ処理（Task.WhenEach） - .NET 9+");
-Console.WriteLine(new string('-', 40));
-
-var tasks = new List<Task<int>>();
-for (int i = 1; i <= 3; i++)
+// 後で失敗する操作を模擬し、所有者が確認する。
+pendingSource.SetException(
+    new InvalidOperationException("ダウンロード失敗"));
+try { await dataTask; }
+catch (InvalidOperationException ex) when (
+    ex.Message == "ダウンロード失敗")
 {
-    tasks.Add(ProcessItemAsync(i));
+    Console.WriteLine("元の操作の失敗を確認");
 }
+if (await WaitForDataAsync(Task.FromResult("OK"),
+    TimeSpan.FromSeconds(1)) != "OK")
+    throw new InvalidOperationException(
+        "成功経路が予想と異なります");
 
-// Task.WhenEach を await foreach で処理
-await foreach (var task in Task.WhenEach(tasks))
+// 4. 完了処理の比較。同時完了時の順序には依存しない
+using var cts = new CancellationTokenSource();
+cts.Cancel();
+Task<int>[] CreateTasks() =>
+[
+    Task.FromResult(10),
+    Task.FromException<int>(
+        new InvalidOperationException("テスト失敗")),
+    Task.FromCanceled<int>(cts.Token)
+];
+
+var remaining = new List<Task<int>>(CreateTasks());
+while (remaining.Count > 0)
 {
-    try 
-    {
-        var result = await task;
-        Console.WriteLine($"処理完了: 結果={result}");
-    }
-    catch (Exception ex)
-    {
-        Console.WriteLine($"処理失敗: {ex.Message}");
-    }
+    Task<int> done = await Task.WhenAny(remaining);
+    remaining.Remove(done);
+    await ReportAsync(done);
 }
 
-Console.WriteLine("\n=== 例の終了 ===");
+int count = 0;
+await foreach (Task<int> done in Task.WhenEach(CreateTasks()))
+{
+    await ReportAsync(done);
+    count++;
+}
+if (count != 3) throw new InvalidOperationException(
+        "全操作が処理されませんでした");
 
-// ============================================================
-// シミュレーション用メソッド
-// ============================================================
+// WhenAll：失敗はキャンセルより優先
+Task all = Task.WhenAll(CreateTasks());
+try { await all; }
+catch
+{
+    if (!all.IsFaulted || all.Exception?.InnerExceptions.Count != 1)
+        throw new InvalidOperationException(
+        "WhenAll の状態が予想と異なります");
+}
+if (!all.IsFaulted) throw new InvalidOperationException(
+        "WhenAll は失敗するはずです");
 
 async Task DoTaskAsync(string name, int delay)
 {
-    Console.WriteLine($"{name} 開始...");
+    Console.WriteLine($"{name} 開始");
     await Task.Delay(delay);
     Console.WriteLine($"{name} 完了");
 }
 
-async Task<string> GetDataWithTimeoutAsync(string url, int timeoutMs)
+static async Task<string> WaitForDataAsync(
+    Task<string> dataTask, TimeSpan timeout)
 {
-    Console.WriteLine($"{url} をリクエスト（タイムアウト: {timeoutMs}ms）...");
+    using var timerCts = new CancellationTokenSource();
+    Task timer = Task.Delay(timeout, timerCts.Token);
 
-    // 長時間処理をシミュレーション（3 秒）
-    Task<string> dataTask = DownloadDataAsync(url);
-    Task timeoutTask = Task.Delay(timeoutMs);
-    
-    // どちらか先に終わるまで待つ
-    Task winner = await Task.WhenAny(dataTask, timeoutTask);
-    
-    if (winner == timeoutTask)
+    Task winner = await Task.WhenAny(dataTask, timer);
+    if (winner == timer)
+        throw new TimeoutException("待機がタイムアウト");
+
+    timerCts.Cancel(); // dataTask が完了したのでタイマーをキャンセル
+    return await dataTask; // 結果を取得するか例外を伝播
+}
+
+static async Task ReportAsync(Task<int> task)
+{
+    try
     {
-        throw new TimeoutException("操作がタイムアウトしました。");
+        Console.WriteLine($"結果: {await task}");
     }
-    
-    // ここで結果を取得する。dataTask が失敗していれば、この await で例外が再送出される
-    return await dataTask;
-}
-
-async Task<string> DownloadDataAsync(string url)
-{
-    await Task.Delay(3000); // 低速ネットワークをシミュレーション（3 秒）
-    return "データ内容";
-}
-
-async Task<int> ProcessItemAsync(int id)
-{
-    var delay = Random.Shared.Next(500, 1500);
-    await Task.Delay(delay);
-    return id * 10;
+    catch (OperationCanceledException) when (task.IsCanceled)
+    {
+        Console.WriteLine("操作をキャンセル");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"操作失敗: {ex.Message}");
+    }
 }

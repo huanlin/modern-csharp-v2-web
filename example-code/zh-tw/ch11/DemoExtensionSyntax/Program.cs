@@ -1,4 +1,4 @@
-// 示範擴充方法語法與最佳實踐
+// 示範擴充方法語法與最佳實務
 
 Console.WriteLine("=== 擴充方法語法 ===\n");
 
@@ -9,17 +9,17 @@ Console.WriteLine("1. 擴充介面");
 Console.WriteLine(new string('-', 40));
 
 // string 實作了 IEnumerable<char>
-char firstChar = "Seattle".First();
-Console.WriteLine($"\"Seattle\".First() = '{firstChar}'");
+char firstChar = "Seattle".FirstItem();
+Console.WriteLine($"\"Seattle\".FirstItem() = '{firstChar}'");
 
 // 陣列也實作了 IEnumerable<T>
-int firstNumber = new[] { 1, 2, 3 }.First();
-Console.WriteLine($"[1, 2, 3].First() = {firstNumber}");
+int firstNumber = new[] { 1, 2, 3 }.FirstItem();
+Console.WriteLine($"[1, 2, 3].FirstItem() = {firstNumber}");
 
 // List<T> 也實作了 IEnumerable<T>
 var myList = new List<string> { "Apple", "Banana", "Cherry" };
-string firstItem = myList.First();
-Console.WriteLine($"myList.First() = \"{firstItem}\"");
+string firstItem = myList.FirstItem();
+Console.WriteLine($"myList.FirstItem() = \"{firstItem}\"");
 
 // --------------------------------------------------------------
 // 2. 泛型擴充方法
@@ -79,8 +79,9 @@ Console.WriteLine("\n=== 範例結束 ===");
 
 public static class EnumerableExtensions
 {
-    public static T First<T>(this IEnumerable<T> sequence)
+    public static T FirstItem<T>(this IEnumerable<T> sequence)
     {
+        ArgumentNullException.ThrowIfNull(sequence);
         foreach (T element in sequence)
             return element;
         throw new InvalidOperationException("序列中沒有元素！");
@@ -101,6 +102,7 @@ public static class StringExtensions
 
     public static string Truncate(this string? value, int maxLength)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(maxLength);
         if (value == null) return string.Empty;
         return value.Length <= maxLength ? value : value.Substring(0, maxLength);
     }

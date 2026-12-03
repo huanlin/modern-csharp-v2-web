@@ -1,96 +1,37 @@
-// デモ: Memory<T> と MemoryPool<T>
 using System.Buffers;
 
-Console.WriteLine("=== Memory<T> と非同期処理 ===\n");
+byte[] data = [1, 2, 3, 4, 5];
+await ProcessAsync(data);
+if (data[0] != 255)
+    throw new InvalidOperationException(
+        "借用ビューが元のデータを変更していません");
 
-// --------------------------------------------------------------
-// 1. Memory<T> の利用
-// --------------------------------------------------------------
-Console.WriteLine("1. Memory<T> の基本操作");
-Console.WriteLine(new string('-', 40));
-
-await ProcessDataAsync();
-
-// --------------------------------------------------------------
-// 2. MemoryPool<T> の利用
-// --------------------------------------------------------------
-Console.WriteLine("\n2. MemoryPool<T> からのレンタル");
-Console.WriteLine(new string('-', 40));
-
-await ProcessWithPoolAsync();
-
-Console.WriteLine("\n=== 例の終了 ===");
-
-
-static async Task ProcessDataAsync()
+using (IMemoryOwner<byte> owner = MemoryPool<byte>.Shared.Rent(4096))
 {
-    byte[] data = { 1, 2, 3, 4, 5 };
-    var processor = new DataProcessor();
-    
-    Console.WriteLine("データ処理を開始...");
-    await processor.ProcessAsync(data); // 暗黙的に Memory<byte> へ変換
-    Console.WriteLine("処理完了");
-}
+    Memory<byte> buffer = owner.Memory.Slice(0, 4096);
+    buffer.Span.Clear();
+    await ProcessAsync(buffer);
+    if (buffer.Length != 4096 || buffer.Span[0] != 255)
+        throw new InvalidOperationException(
+        "レンタル範囲または変更結果が予想と異なります");
+} // buffer を使う操作がすべて完了してから返却
 
-static async Task ProcessWithPoolAsync()
+await ProcessAsync(Memory<byte>.Empty);
+
+static async Task ProcessAsync(Memory<byte> data)
 {
-    // 共有プールからメモリをレンタル
-    using (IMemoryOwner<byte> owner = MemoryPool<byte>.Shared.Rent(10))
+    if (data.Length >= 3)
     {
-        Memory<byte> buffer = owner.Memory;
-        
-        // データを埋める
-        for (int i = 0; i < buffer.Length; i++)
-        {
-            buffer.Span[i] = (byte)(i * 10);
-        }
-        
-        Console.WriteLine($"{buffer.Length} バイトをレンタル");
-        
-        var processor = new DataProcessor();
-        await processor.ProcessAsync(buffer);
-        
-        // using ブロック終了時に自動返却される
+        Span<byte> first = data.Span[..3];
+        Console.WriteLine(
+            $"最初の 3 バイト: {first[0]}, {first[1]}, {first[2]}");
     }
-    Console.WriteLine("メモリを返却しました");
-}
 
+    await Task.Delay(100); // 非同期の待機を模擬
 
-// --------------------------------------------------------------
-// プロセッサのシミュレーション
-// --------------------------------------------------------------
-
-public class DataProcessor
-{
-    // フィールドには Memory<byte> は保持できるが、Span<byte> は保持できない
-    // これは Memory<T> の代表的な用途: async を跨ぐ／長期保持する
-    private Memory<byte> _buffer; 
-
-    public async Task ProcessAsync(Memory<byte> data)
+    if (data.Length > 0)
     {
-        _buffer = data;
-        
-        // 1 回目処理: Span に変換して利用
-        // 注: Span は現在の同期ブロック内でのみ有効
-        if (_buffer.Length >= 3)
-        {
-            Console.WriteLine($"[同期] 最初の 3 バイトを処理: {_buffer.Span[0]}, {_buffer.Span[1]}, {_buffer.Span[2]}");
-        }
-        else
-        {
-            Console.WriteLine($"[同期] バッファの長さが 3 未満です。現在の長さ: {_buffer.Length}");
-        }
-
-        Console.WriteLine("[非同期] I/O 待機中 (100ms)...");
-        await Task.Delay(100);
-        
-        // 2 回目処理: 再度 Span に変換
-        // フィールドには Memory<T> の view を保持しており、基盤ストレージもまだ有効なので、
-        // await 後に再び Span を取得して処理を続けられる
-        if (_buffer.Length >= 3)
-        {
-             _buffer.Span[0] = 255;
-             Console.WriteLine($"[同期] 先頭バイトを変更: {_buffer.Span[0]}");
-        }
+        Span<byte> current = data.Span;
+        current[0] = 255;
     }
 }

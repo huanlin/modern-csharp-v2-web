@@ -2,6 +2,27 @@
 
 Console.WriteLine("=== 標準 Dispose 模式範例 ===\n");
 
+string path = Path.GetTempFileName();
+try
+{
+    File.WriteAllText(path, "測試內容");
+    using var reader = new TextFileReader(path);
+    if (reader.ReadAll() != "測試內容")
+        throw new InvalidOperationException("讀取結果不符預期。");
+    reader.Dispose();
+    reader.Dispose();
+    bool rejected = false;
+    try { reader.ReadAll(); }
+    catch (ObjectDisposedException) { rejected = true; }
+    if (!rejected)
+        throw new InvalidOperationException("處置後應拒絕讀取。");
+}
+finally
+{
+    File.Delete(path);
+}
+
+
 // --------------------------------------------------------------
 // 1. 基本的 IDisposable 使用
 // --------------------------------------------------------------
@@ -16,7 +37,7 @@ using (var resource = new SimpleResource("簡單資源"))
 Console.WriteLine();
 
 // --------------------------------------------------------------
-// 2. 完整的 Dispose 模式（含 Finalizer）
+// 2. 完整的 Dispose 模式（含 Finalizer；模擬控制代碼）
 // --------------------------------------------------------------
 Console.WriteLine("2. 完整的 Dispose 模式");
 Console.WriteLine(new string('-', 40));
@@ -71,9 +92,9 @@ Console.WriteLine("\n=== 範例結束 ===");
 // ============================================================
 
 /// <summary>
-/// 簡單的 IDisposable 實作（適用於只包裝受控資源的情況）
+/// 簡單的 IDisposable 實作（適用於只包裝託管資源的情況）
 /// </summary>
-public class SimpleResource : IDisposable
+public sealed class SimpleResource : IDisposable
 {
     private readonly string _name;
     private bool _disposed = false;
@@ -101,17 +122,17 @@ public class SimpleResource : IDisposable
 
 /// <summary>
 /// 完整的 Dispose 模式（含 Finalizer 支援）
-/// 適用於直接包裝非受控資源的完整版本
+/// 適用於直接包裝非託管資源的完整版本
 /// </summary>
 public class ResourceHolder : IDisposable
 {
     private readonly string _name;
     private bool _disposed = false;
     
-    // 模擬受控資源
+    // 模擬託管資源
     private SimpleResource? _managedResource;
     
-    // 模擬非受控資源控制代碼
+    // 模擬非託管資源控制代碼（不是實際的原生控制代碼）
     private IntPtr _unmanagedHandle = new IntPtr(12345);
 
     public ResourceHolder(string name)
@@ -141,13 +162,13 @@ public class ResourceHolder : IDisposable
 
         if (disposing)
         {
-            // 釋放受控資源（可以安全地引用其他物件）
+            // 釋放託管資源（可以安全地引用其他物件）
             _managedResource?.Dispose();
             _managedResource = null;
             Console.WriteLine($"  {_name}：釋放受控資源");
         }
 
-        // 釋放非受控資源（無論 disposing 為何都要執行）
+        // 釋放非託管資源（無論 disposing 為何都要執行）
         if (_unmanagedHandle != IntPtr.Zero)
         {
             if (disposing)
@@ -194,7 +215,7 @@ public class DerivedResourceHolder : ResourceHolder
         {
             if (disposing)
             {
-                // 釋放衍生類別的受控資源
+                // 釋放衍生類別的託管資源
                 _derivedResource?.Dispose();
                 _derivedResource = null;
                 Console.WriteLine("  衍生類別：釋放自己的受控資源");
@@ -235,5 +256,29 @@ public sealed class SimpleSealedResource : IDisposable
 
         Console.WriteLine($"  釋放密封資源：{_name}");
         _disposed = true;
+    }
+}
+
+public sealed class TextFileReader : IDisposable
+{
+    private StreamReader? _reader;
+
+    public TextFileReader(string path)
+    {
+        _reader = new StreamReader(path);
+    }
+
+    public string ReadAll()
+    {
+        var reader = _reader
+            ?? throw new ObjectDisposedException(nameof(TextFileReader));
+        return reader.ReadToEnd();
+    }
+
+    public void Dispose()
+    {
+        var reader = _reader;
+        _reader = null;
+        reader?.Dispose();
     }
 }

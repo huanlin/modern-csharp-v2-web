@@ -128,7 +128,7 @@ class CustomEquality
 {
     public static bool operator ==(CustomEquality? a, CustomEquality? b)
     {
-        // 故意返回 true，模擬錯誤的實作
+        // 故意傳回 true，模擬錯誤的實作
         return true;
     }
     

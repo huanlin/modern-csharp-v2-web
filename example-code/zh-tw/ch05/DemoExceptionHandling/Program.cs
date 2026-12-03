@@ -1,4 +1,4 @@
-// 示範例外處理的各種語法與最佳實踐
+// 示範例外處理的各種語法與最佳實務
 
 Console.WriteLine("=== 例外處理範例 ===\n");
 
@@ -33,7 +33,7 @@ catch (FormatException)
 }
 
 // --------------------------------------------------------------
-// 2. 捕捉特定例外
+// 2. 捕獲特定例外
 // --------------------------------------------------------------
 Console.WriteLine("\n2. 捕捉特定例外");
 Console.WriteLine(new string('-', 40));
@@ -198,7 +198,7 @@ static void DemoFinally(bool throwException)
     }
     finally
     {
-        Console.WriteLine("  finally 區塊執行（無論如何都會執行）");
+        Console.WriteLine("  finally 區塊執行");
     }
 }
 

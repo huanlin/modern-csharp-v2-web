@@ -22,6 +22,10 @@ Console.WriteLine("2. Event Manager Example");
 Console.WriteLine(new string('-', 40));
 
 var eventManager = new EventManager();
+int received = 0;
+eventManager.Changed += (_, _) => received++;
+eventManager.Changed += (_, _) =>
+    Console.WriteLine("  Received Changed notification");
 
 Console.WriteLine("Normal event trigger:");
 eventManager.RaiseEvent("Event 1");
@@ -110,6 +114,26 @@ catch (InvalidOperationException)
     Console.WriteLine("  Exception captured");
 }
 
+if (received != 4)
+    throw new InvalidOperationException(
+        "Unexpected suspension or resumption result.");
+
+int cleanupCalls = 0;
+Disposable? failing = null;
+failing = Disposable.Create(() =>
+{
+    cleanupCalls++;
+    failing!.Dispose(); // Reentrant calls must not execute the action again
+    throw new InvalidOperationException("Test cleanup failure");
+});
+try { failing.Dispose(); }
+catch (InvalidOperationException ex)
+    when (ex.Message == "Test cleanup failure") { }
+failing.Dispose();
+if (cleanupCalls != 1)
+    throw new InvalidOperationException(
+        "Cleanup must not run more than once.");
+
 Console.WriteLine("\n=== Example End ===");
 
 // ============================================================
@@ -120,12 +144,15 @@ Console.WriteLine("\n=== Example End ===");
 /// Generic anonymous IDisposable implementation
 /// Allows defining cleanup actions via delegates
 /// </summary>
-public class Disposable : IDisposable
+public sealed class Disposable : IDisposable
 {
     private Action? _onDispose;
 
     public static Disposable Create(Action onDispose)
-        => new Disposable(onDispose);
+    {
+        ArgumentNullException.ThrowIfNull(onDispose);
+        return new Disposable(onDispose);
+    }
 
     public static readonly Disposable Empty = new Disposable(() => { });
 
@@ -134,8 +161,9 @@ public class Disposable : IDisposable
 
     public void Dispose()
     {
-        _onDispose?.Invoke();
-        _onDispose = null;  // Prevent multiple executions
+        var action = _onDispose;
+        _onDispose = null; // Clear first to prevent reentry or retries
+        action?.Invoke();
     }
 }
 
@@ -149,16 +177,13 @@ public class Disposable : IDisposable
 public class EventManager
 {
     private int _suspendCount = 0;
+    public event EventHandler? Changed;
 
     public IDisposable SuspendEvents()
     {
+        var scope = Disposable.Create(() => _suspendCount--);
         _suspendCount++;
-        Console.WriteLine($"  Suspending events (Level {_suspendCount})");
-        return Disposable.Create(() =>
-        {
-            _suspendCount--;
-            Console.WriteLine($"  Resuming events (Level {_suspendCount})");
-        });
+        return scope;
     }
 
     public void RaiseEvent(string eventName)
@@ -166,10 +191,11 @@ public class EventManager
         if (_suspendCount == 0)
         {
             Console.WriteLine($"  Triggering event: {eventName}");
+            Changed?.Invoke(this, EventArgs.Empty);
         }
         else
         {
-            // Events are suspended, do nothing
+            // Events are suspended; do nothing
         }
     }
 }

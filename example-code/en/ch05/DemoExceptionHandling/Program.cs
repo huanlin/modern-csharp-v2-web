@@ -198,7 +198,7 @@ static void DemoFinally(bool throwException)
     }
     finally
     {
-        Console.WriteLine("  finally block execution (always runs)");
+        Console.WriteLine("  finally block execution");
     }
 }
 

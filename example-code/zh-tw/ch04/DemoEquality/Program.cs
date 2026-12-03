@@ -27,8 +27,12 @@ Console.WriteLine($"p1.GetHashCode(): {p1.GetHashCode()}");
 Console.WriteLine($"p2.GetHashCode(): {p2.GetHashCode()}");
 Console.WriteLine($"HashCode 相同: {p1.GetHashCode() == p2.GetHashCode()}");
 
+if (p1 != p2 || !p1.Equals((object)p2) || p1.GetHashCode() != p2.GetHashCode() ||
+    dict[p2] != "First" || r1 != r2 || p1 == null)
+    throw new InvalidOperationException("相等性檢查失敗。");
+
 // 手動實作值相等的 class
-public class Person : IEquatable<Person>
+public sealed class Person : IEquatable<Person>
 {
     public string Name { get; }
     public int Age { get; }

@@ -1,6 +1,6 @@
 # BenchmarkParser
 
-This project is the micro-benchmark for Chapter 13, Section 13.1, comparing traditional string parsing using `string.Substring` and `int.Parse` (which incurs heap allocations) against direct slicing with `ReadOnlySpan<char>` (zero allocation).
+This project contains the microbenchmark for Chapter 13, Section 13.2, comparing traditional string parsing using `string.Substring` and `int.Parse` against direct slicing with `ReadOnlySpan<char>` (which avoided heap allocation in the measured case).
 
 ## How to Run
 
@@ -34,5 +34,5 @@ BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.9278/25H2/2025Update/HudsonValle
 | SpanParsing      | 12.93 ns | 0.190 ns | 0.178 ns | 13.01 ns |  0.75 |    0.20 |      - |         - |        0.00 |
 ```
 
-> **Note**: In the book table, `ParseLegacy` and `ParseModern` correspond to `SubstringParsing` and `SpanParsing` respectively. On different hardware, absolute execution timings may vary; the primary takeaway is the complete elimination of heap allocation (0 B vs 32 B).
+> **Note**: In the book table, `ParseLegacy` and `ParseModern` correspond to `SubstringParsing` and `SpanParsing` respectively. On different hardware, absolute execution timings may vary; the key allocation result in this benchmark is 0 B versus 32 B. Other inputs and exception paths may have different allocation costs.
 

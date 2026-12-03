@@ -1,4 +1,5 @@
-// デモ: readonly メソッドが non-readonly メソッドを呼び出すときの defensive copy
+// デモ: readonly メソッドが non-readonly メソッドを呼び出すときの
+// defensive copy
 
 var point = new Point { X = 3, Y = 4 };
 point.PrintInfo();
@@ -11,7 +12,10 @@ struct Point
     public readonly void PrintInfo()
     {
         Console.WriteLine($"点: ({X}, {Y})");
-        LogState(); // この行で CS8656 が出る
+        // pragma を外すと CS8656 を確認できる。
+#pragma warning disable CS8656
+        LogState();
+#pragma warning restore CS8656
     }
 
     private void LogState()

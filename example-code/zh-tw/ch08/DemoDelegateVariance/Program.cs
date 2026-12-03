@@ -14,7 +14,7 @@ d1();
 Console.WriteLine("d2 呼叫：");
 d2();
 
-// 2. 參數逆變與回傳協變
+// 2. 參數逆變與回傳共變
 Console.WriteLine("\n2. 參數逆變與回傳協變");
 Console.WriteLine(new string('-', 40));
 
@@ -25,14 +25,15 @@ Console.WriteLine(new string('-', 40));
 StringAction sa = ActOnObject;  // 合法：object 比 string 更寬鬆
 sa("hello world");
 
-// 回傳協變（使用 ObjectRetriever 委派型別，定義在檔案底部）
+// 回傳共變（使用 ObjectRetriever 委派型別，定義在檔案底部）
 // ObjectRetriever 預期回傳 object，但我們給它一個回傳 string 的方法（更具體）
 // Covariance: return type matches or is a derived type
 
 ObjectRetriever or = RetrieveString;  // 合法：string 比 object 更具體
 Console.WriteLine($"  取得：{or()}");
 
-Console.ReadKey();
+if (!Console.IsInputRedirected)
+    Console.ReadKey();
 
 // ============================================================
 // 輔助方法

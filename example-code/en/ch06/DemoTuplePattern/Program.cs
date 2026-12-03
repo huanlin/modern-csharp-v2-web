@@ -85,7 +85,7 @@ foreach (DoorAction action in actions)
 }
 
 // --------------------------------------------------------------
-// 5. Practical Example: Quadrant Judgment
+// 5. Practical Example: Quadrant classification
 // --------------------------------------------------------------
 Console.WriteLine("\n5. Practical Example: Quadrant Judgment");
 Console.WriteLine(new string('-', 40));
@@ -140,7 +140,7 @@ static DoorState NextState(DoorState current, DoorAction action) =>
         (DoorState.Open, DoorAction.Close) => DoorState.Closed,
         (DoorState.Closed, DoorAction.Lock) => DoorState.Locked,
         (DoorState.Locked, DoorAction.Unlock) => DoorState.Closed,
-        _ => current  // Invalid operation, remain in current state
+        _ => current  // Invalid operation; remain in the current state
     };
 
 static string GetQuadrant(int x, int y) => (x, y) switch

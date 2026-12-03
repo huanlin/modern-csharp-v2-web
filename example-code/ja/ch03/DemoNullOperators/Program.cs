@@ -14,7 +14,8 @@ Console.WriteLine($"score = null; score ?? 0 = {finalScore}");
 
 string? userName = null;
 string name = userName ?? "ゲスト";
-Console.WriteLine($"userName = null; userName ?? \"ゲスト\" = {name}");
+Console.WriteLine(
+    $"userName = null; userName ?? \"ゲスト\" = {name}");
 
 // null 合体代入演算子（??=）
 Console.WriteLine("\n[null 合体代入演算子 ??=]");
@@ -29,7 +30,8 @@ Console.WriteLine($"fontName ??= \"Arial\" 後: {fontName}（既に値がある�
 // 遅延初期化の例
 Console.WriteLine("\n[遅延初期化の例]");
 var cache = new LazyCache();
-Console.WriteLine($"GetData() 1回目: {string.Join(", ", cache.GetData())}");
+Console.WriteLine(
+    $"GetData() 1回目: {string.Join(", ", cache.GetData())}");
 Console.WriteLine($"GetData() 2回目: {string.Join(", ", cache.GetData())}（キャッシュを使用）");
 
 // null 条件演算子（?.）
@@ -40,7 +42,8 @@ Console.WriteLine($"null?.ToString() = {converted ?? "null"}");
 
 obj = 42;
 converted = obj?.ToString();
-Console.WriteLine($"obj?.ToString() = {converted}（この時点で obj = 42）");
+Console.WriteLine(
+    $"obj?.ToString() = {converted}（この時点で obj = 42）");
 
 // インデクサ付き（?[]）
 Console.WriteLine("\n[インデクサ付き null 条件演算子 ?[]]");
@@ -57,7 +60,8 @@ Console.WriteLine($"FirstCharOrNull(\"\") = {FirstCharOrNull("")?.ToString() ?? 
 
 // チェーン呼び出し（短絡評価）
 Console.WriteLine("\n[チェーン呼び出し]");
-Customer? customer = new Customer { Name = "Alice", Orders = new List<Order> { new Order { Amount = 100 } } };
+Customer? customer = new Customer { Name = "Alice",
+    Orders = new List<Order> { new Order { Amount = 100 } } };
 int? orderCount = customer?.Orders?.Count;
 Console.WriteLine($"customer?.Orders?.Count = {orderCount}");
 
@@ -77,7 +81,8 @@ Console.WriteLine($"ConvertToString(123) = {ConvertToString(123)}");
 // 多段 null ハンドリング
 Console.WriteLine("\n[多段 null ハンドリング]");
 User? user = new User { Name = "Bob", Profile = null };
-string displayName = user?.Profile?.DisplayName ?? user?.Name ?? "匿名";
+string displayName = user?.Profile?.DisplayName ??
+    user?.Name ?? "匿名";
 Console.WriteLine($"user?.Profile?.DisplayName ?? user?.Name ?? \"匿名\" = {displayName}");
 
 // null 条件代入演算子（C# 14）
@@ -94,7 +99,8 @@ nullableCustomer?.Points += 100;
 if (nullableCustomer is Customer ensuredCustomer)
 {
     Console.WriteLine($"nullableCustomer.CurrentOrder?.Amount = {ensuredCustomer.CurrentOrder?.Amount}");
-    Console.WriteLine($"nullableCustomer.Points = {ensuredCustomer.Points}");
+    Console.WriteLine(
+        $"nullableCustomer.Points = {ensuredCustomer.Points}");
 }
 
 Order GetCurrentOrder()

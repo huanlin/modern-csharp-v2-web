@@ -10,10 +10,12 @@ cts.CancelAfter(TimeSpan.FromSeconds(3));
 
 try 
 {
-    // Token を渡す
+    // トークンを渡す
     await DoWorkAsync(cts.Token);
 }
-catch (OperationCanceledException)
+catch (OperationCanceledException ex)
+    when (cts.IsCancellationRequested &&
+        ex.CancellationToken == cts.Token)
 {
     Console.WriteLine("\n[捕捉] 操作がキャンセルされました（OperationCanceledException）");
 }
@@ -40,8 +42,9 @@ async Task DoWorkAsync(CancellationToken cancellationToken = default)
 
         Console.Write($"進捗: {i * 10}% ");
 
-        // 2. 下位 API（Task.Delay など）にも Token を渡す
-        // キャンセルされた場合、Task.Delay も OperationCanceledException を送出
+        // 2. 下位 API（Task.Delay など）にも トークンを渡す
+        // キャンセルされた場合、Task.Delay も
+        // OperationCanceledException を送出
         await Task.Delay(1000, cancellationToken);
     }
     

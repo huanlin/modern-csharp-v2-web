@@ -15,7 +15,7 @@ var z = (int)x;        // z 的編譯時期型別為 int
 Console.WriteLine($"\ny 的編譯時期型別: dynamic, 執行時期型別: {y.GetType().Name}");
 Console.WriteLine($"z 的編譯時期型別: int, 執行時期型別: {z.GetType().Name}");
 
-// ExpandoObject 動態添加屬性
+// ExpandoObject 動態新增屬性
 dynamic obj = new ExpandoObject();
 obj.FirstName = "Bruce";
 obj.LastName = "Wayne";

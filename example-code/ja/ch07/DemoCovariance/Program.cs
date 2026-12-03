@@ -20,7 +20,8 @@ try
 catch (ArrayTypeMismatchException ex)
 {
     Console.WriteLine($"エラー: {ex.GetType().Name}");
-    Console.WriteLine("配列共変は安全ではなく、型エラーは実行時に発覚する。");
+    Console.WriteLine(
+        "配列共変は安全ではなく、型エラーは実行時に発覚する。");
 }
 
 // --------------------------------------------------------------
@@ -33,7 +34,8 @@ List<string> stringList = new List<string> { "こんにちは", "世界" };
 // List<object> objectList = stringList;  // コンパイルエラー
 
 Console.WriteLine("List<string> は List<object> へ代入できない");
-Console.WriteLine("List<T> は不変（invariant）だから。");
+Console.WriteLine(
+    "List<T> は変性による変換に対応しない（invariant）。");
 
 // --------------------------------------------------------------
 // 3. IEnumerable<out T> の共変
@@ -59,7 +61,8 @@ Console.WriteLine(new string('-', 40));
 IProducer<string> stringProducer = new StringProducer();
 IProducer<object> objectProducer = stringProducer;
 
-Console.WriteLine($"objectProducer.GetValue() = {objectProducer.GetValue()}");
+Console.WriteLine(
+    $"objectProducer.GetValue() = {objectProducer.GetValue()}");
 
 // --------------------------------------------------------------
 // 5. IComparer<in T> の反変
@@ -77,7 +80,7 @@ Console.WriteLine("IComparer<object> で string をソート:");
 Console.WriteLine($"  {string.Join(", ", list)}");
 
 // --------------------------------------------------------------
-// 6. デリゲートの共変/反変
+// 6. デリゲートの共変/反変（第 8 章の発展内容）
 // --------------------------------------------------------------
 Console.WriteLine("\n6. デリゲートの共変/反変");
 Console.WriteLine(new string('-', 40));
@@ -86,7 +89,8 @@ Func<string> stringFactory = () => "こんにちは";
 Func<object> objectFactory = stringFactory;
 Console.WriteLine($"objectFactory() = {objectFactory()}");
 
-Action<object> objectAction = obj => Console.WriteLine($"  処理対象: {obj}");
+Action<object> objectAction = obj =>
+    Console.WriteLine($"  処理対象: {obj}");
 Action<string> stringAction = objectAction;
 stringAction("こんにちは、世界!");
 

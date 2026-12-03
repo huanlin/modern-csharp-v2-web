@@ -9,17 +9,17 @@ Console.WriteLine("1. インターフェイス拡張");
 Console.WriteLine(new string('-', 40));
 
 // string は IEnumerable<char> を実装
-char firstChar = "Seattle".First();
-Console.WriteLine($"\"Seattle\".First() = '{firstChar}'");
+char firstChar = "Seattle".FirstItem();
+Console.WriteLine($"\"Seattle\".FirstItem() = '{firstChar}'");
 
 // 配列も IEnumerable<T> を実装
-int firstNumber = new[] { 1, 2, 3 }.First();
-Console.WriteLine($"[1, 2, 3].First() = {firstNumber}");
+int firstNumber = new[] { 1, 2, 3 }.FirstItem();
+Console.WriteLine($"[1, 2, 3].FirstItem() = {firstNumber}");
 
 // List<T> も IEnumerable<T> を実装
 var myList = new List<string> { "Apple", "Banana", "Cherry" };
-string firstItem = myList.First();
-Console.WriteLine($"myList.First() = \"{firstItem}\"");
+string firstItem = myList.FirstItem();
+Console.WriteLine($"myList.FirstItem() = \"{firstItem}\"");
 
 // --------------------------------------------------------------
 // 2. ジェネリック拡張メソッド
@@ -31,10 +31,12 @@ List<string>? names = null;
 Console.WriteLine($"names.IsNullOrEmpty() = {names.IsNullOrEmpty()}");
 
 names = new List<string>();
-Console.WriteLine($"空 List.IsNullOrEmpty() = {names.IsNullOrEmpty()}");
+Console.WriteLine(
+    $"空 List.IsNullOrEmpty() = {names.IsNullOrEmpty()}");
 
 names.Add("Alice");
-Console.WriteLine($"要素あり List.IsNullOrEmpty() = {names.IsNullOrEmpty()}");
+Console.WriteLine(
+    $"要素あり List.IsNullOrEmpty() = {names.IsNullOrEmpty()}");
 
 // --------------------------------------------------------------
 // 3. Null 安全
@@ -43,11 +45,13 @@ Console.WriteLine("\n3. Null 安全");
 Console.WriteLine(new string('-', 40));
 
 string? text = null;
-Console.WriteLine($"null.IsNullOrWhiteSpace() = {text.IsNullOrWhiteSpace()}");
+Console.WriteLine(
+    $"null.IsNullOrWhiteSpace() = {text.IsNullOrWhiteSpace()}");
 Console.WriteLine($"null.Truncate(10) = \"{text.Truncate(10)}\"");
 
 text = "こんにちは、世界!";
-Console.WriteLine($"\"こんにちは、世界!\".Truncate(5) = \"{text.Truncate(5)}\"");
+Console.WriteLine(
+    $"\"こんにちは、世界!\".Truncate(5) = \"{text.Truncate(5)}\"");
 
 // --------------------------------------------------------------
 // 4. 優先順位: インスタンスメソッド > 拡張メソッド
@@ -79,11 +83,13 @@ Console.WriteLine("\n=== 例の終了 ===");
 
 public static class EnumerableExtensions
 {
-    public static T First<T>(this IEnumerable<T> sequence)
+    public static T FirstItem<T>(this IEnumerable<T> sequence)
     {
+        ArgumentNullException.ThrowIfNull(sequence);
         foreach (T element in sequence)
             return element;
-        throw new InvalidOperationException("シーケンスに要素がありません。");
+        throw new InvalidOperationException(
+            "シーケンスに要素がありません。");
     }
 
     public static bool IsNullOrEmpty<T>(this IEnumerable<T>? source)
@@ -101,8 +107,10 @@ public static class StringExtensions
 
     public static string Truncate(this string? value, int maxLength)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(maxLength);
         if (value == null) return string.Empty;
-        return value.Length <= maxLength ? value : value.Substring(0, maxLength);
+        return value.Length <= maxLength ? value : value.Substring(0,
+            maxLength);
     }
 
     public static bool IsCapitalized(this string s)
@@ -124,15 +132,18 @@ public static class ObjectExtensions
 // 優先順位テスト用クラス
 public class Test
 {
-    public void Foo(object x)  // インスタンスメソッド（引数は object）
+    public void Foo(
+        object x)  // インスタンスメソッド（引数は object）
     {
-        Console.WriteLine("呼び出し: インスタンスメソッド Foo(object)");
+        Console.WriteLine(
+            "呼び出し: インスタンスメソッド Foo(object)");
     }
 }
 
 public static class Extensions
 {
-    public static void Foo(this Test t, int x)  // 拡張メソッド（引数は int）
+    public static void Foo(this Test t,
+        int x)  // 拡張メソッド（引数は int）
     {
         Console.WriteLine("呼び出し: 拡張メソッド Foo(int)");
     }

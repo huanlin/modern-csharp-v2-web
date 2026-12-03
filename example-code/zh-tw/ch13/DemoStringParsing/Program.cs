@@ -1,4 +1,4 @@
-// 示範傳統字串解析 vs. 使用 Span 的零配置字串解析
+// 示範傳統字串解析 vs. 使用 Span 避免中間字串
 
 Console.WriteLine("=== 字串解析比較 (Allocating vs Non-Allocating) ===\n");
 
@@ -9,9 +9,25 @@ Console.WriteLine($"輸入字串: \"{input}\"");
 int val1 = LegacyParser.Parse(input);
 Console.WriteLine($"ParseLegacy 結果: {val1}");
 
-// 現代方式：使用 Span，完全零配置
+// 現代方式：使用 Span，避免中間字串配置
 int val2 = ModernParser.Parse(input.AsSpan());
 Console.WriteLine($"ParseModern 結果: {val2}");
+
+if (val1 != 123 || val2 != val1)
+    throw new InvalidOperationException("解析結果不一致");
+
+foreach (string invalid in new[] { "123", "x,456", ",456" })
+{
+    bool legacyRejected = false, modernRejected = false;
+    try { _ = LegacyParser.Parse(invalid); }
+    catch (Exception ex) when (ex is ArgumentOutOfRangeException or FormatException)
+    { legacyRejected = true; }
+    try { _ = ModernParser.Parse(invalid.AsSpan()); }
+    catch (Exception ex) when (ex is ArgumentOutOfRangeException or FormatException)
+    { modernRejected = true; }
+    if (!legacyRejected || !modernRejected)
+        throw new InvalidOperationException("應拒絕不合格式的輸入");
+}
 
 // 輔助類別
 

@@ -16,11 +16,13 @@ try
 
     using (var file = File.OpenRead(testFilePath))
     {
-        using (var reader = new StreamReader(file))
+        using (var reader = new StreamReader(file, leaveOpen: true))
         {
             string content = reader.ReadToEnd();
             Console.WriteLine($"讀取內容：\n{content}");
-        } // reader.Dispose() 在此被呼叫
+        } // reader.Dispose() 在此被呼叫，file 仍開啟
+        if (!file.CanRead)
+            throw new InvalidOperationException("leaveOpen 應保留底層串流。");
     } // file.Dispose() 在此被呼叫
 
     Console.WriteLine("檔案已自動關閉\n");
@@ -101,10 +103,10 @@ static void ReadFileWithUsingDeclaration(string path)
 {
     // using 宣告：變數在方法結束時自動釋放
     using var file = File.OpenRead(path);
-    using var reader = new StreamReader(file);
+    using var reader = new StreamReader(file, leaveOpen: true);
     
-    string firstLine = reader.ReadLine() ?? "";
-    Console.WriteLine($"第一行：{firstLine}");
+    string content = reader.ReadToEnd();
+    Console.WriteLine($"讀取內容：\n{content}");
     Console.WriteLine("（方法結束時，file 和 reader 會自動釋放）\n");
 }
 

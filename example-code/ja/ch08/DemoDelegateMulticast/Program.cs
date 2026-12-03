@@ -20,4 +20,5 @@ Console.WriteLine("\n'メール送信' を削除した後:");
 notifyAll -= sendMail;
 notifyAll?.Invoke();
 
-Console.ReadKey();
+if (!Console.IsInputRedirected)
+    Console.ReadKey();

@@ -1,4 +1,4 @@
-// デモ: Type Pattern
+// デモ: 型パターン
 
 Console.WriteLine("=== 型パターンの例 ===\n");
 
@@ -13,14 +13,14 @@ object[] shapes = [
 ];
 
 // --------------------------------------------------------------
-// 従来方式 vs Type Pattern
+// 従来方式 vs 型パターン
 // --------------------------------------------------------------
 Console.WriteLine("従来方式 vs 型パターン");
 Console.WriteLine(new string('-', 40));
 
 foreach (object? shape in shapes)
 {
-    // Type pattern: 判定 + キャストを1ステップ
+    // 型パターン: 型の判定と値の取得を 1 ステップで行う
     if (shape is Circle c)
     {
         Console.WriteLine($"円, 半径: {c.Radius}, 面積: {c.Area:F2}");
@@ -39,7 +39,8 @@ foreach (object? shape in shapes)
     }
     else
     {
-        Console.WriteLine($"その他の型: {shape.GetType().Name} = {shape}");
+        Console.WriteLine(
+            $"その他の型: {shape.GetType().Name} = {shape}");
     }
 }
 
@@ -65,7 +66,8 @@ public class Rectangle : Shape
 {
     public double Width { get; }
     public double Height { get; }
-    public Rectangle(double width, double height) => (Width, Height) = (width, height);
+    public Rectangle(double width,
+        double height) => (Width, Height) = (width, height);
     public override double Area => Width * Height;
 }
 
@@ -73,6 +75,7 @@ public class Triangle : Shape
 {
     public double Base { get; }
     public double Height { get; }
-    public Triangle(double @base, double height) => (Base, Height) = (@base, height);
+    public Triangle(double @base,
+        double height) => (Base, Height) = (@base, height);
     public override double Area => Base * Height / 2;
 }

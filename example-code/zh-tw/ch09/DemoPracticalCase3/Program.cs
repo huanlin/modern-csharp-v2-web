@@ -12,12 +12,14 @@ Action<OrderPlaced> orderPlacedHandler = evt =>
 aggregator.Subscribe(orderPlacedHandler);
 
 // 模組 B 訂閱付款事件
-aggregator.Subscribe<PaymentReceived>(evt =>
-    Console.WriteLine($"  [付款模組] 訂單 {evt.OrderId} 付款完成"));
+Action<PaymentReceived> paymentHandler = evt =>
+    Console.WriteLine($"  [付款模組] 訂單 {evt.OrderId} 付款完成");
+aggregator.Subscribe(paymentHandler);
 
 // 模組 C 訂閱所有訂單事件
-aggregator.Subscribe<OrderPlaced>(evt =>
-    Console.WriteLine($"  [通知模組] 發送訂單確認郵件給客戶"));
+Action<OrderPlaced> notificationHandler = evt =>
+    Console.WriteLine("  [通知模組] 發送訂單確認郵件給客戶");
+aggregator.Subscribe(notificationHandler);
 
 Console.WriteLine("發布 OrderPlaced 事件：");
 aggregator.Publish(new OrderPlaced("ORD-001", 1500));
@@ -26,8 +28,30 @@ Console.WriteLine("\n發布 PaymentReceived 事件：");
 aggregator.Publish(new PaymentReceived("ORD-001"));
 
 aggregator.Unsubscribe(orderPlacedHandler);
+aggregator.Unsubscribe(paymentHandler);
+aggregator.Unsubscribe(notificationHandler);
 
-Console.ReadKey();
+// 驗證回呼中變更訂閱只影響下次發布。
+int firstCount = 0, nextCount = 0;
+Action<OrderPlaced> next = _ => nextCount++;
+Action<OrderPlaced>? first = null;
+first = _ =>
+{
+    firstCount++;
+    aggregator.Unsubscribe(first!);
+    aggregator.Subscribe(next);
+};
+aggregator.Subscribe(first);
+aggregator.Publish(new OrderPlaced("TEST-1", 100));
+if (firstCount != 1 || nextCount != 0)
+    throw new InvalidOperationException("當次通知快照不符預期。");
+aggregator.Publish(new OrderPlaced("TEST-2", 100));
+if (firstCount != 1 || nextCount != 1)
+    throw new InvalidOperationException("下次通知快照不符預期。");
+aggregator.Unsubscribe(next);
+aggregator.Publish(new OrderPlaced("TEST-3", 100));
+if (nextCount != 1)
+    throw new InvalidOperationException("取消訂閱失敗。");
 
 // ============================================================
 // 輔助類別
@@ -71,9 +95,10 @@ public class EventAggregator
         if (_subscribers.TryGetValue(eventType, out var handlers))
         {
             // 建立快照，避免處理器在通知過程中增減訂閱而破壞列舉
-            foreach (Action<TEvent> handler in handlers.Cast<Action<TEvent>>().ToArray())
+            Delegate[] snapshot = handlers.ToArray();
+            foreach (Delegate handler in snapshot)
             {
-                handler(eventData);
+                ((Action<TEvent>)handler)(eventData);
             }
         }
     }

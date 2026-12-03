@@ -90,7 +90,8 @@ Console.WriteLine(new string('-', 50));
 
 foreach (Passenger passenger in passengers)
 {
-    (decimal baseCost, string note) = CalculateDetailedPrice(passenger);
+    (decimal baseCost,
+        string note) = CalculateDetailedPrice(passenger);
     Console.WriteLine($"料金 {baseCost,10:C}: {passenger} {note}");
 }
 
@@ -100,7 +101,8 @@ Console.WriteLine("\n=== 例の終了 ===");
 // 詳細料金計算
 // ============================================================
 
-static (decimal Price, string Note) CalculateDetailedPrice(Passenger passenger) =>
+static (decimal Price,
+    string Note) CalculateDetailedPrice(Passenger passenger) =>
     passenger switch
     {
         // ファーストクラス: マイルに応じて割引

@@ -1,4 +1,4 @@
-// 案例 1：可撤銷的操作系統（命令模式）
+// 案例 1：可撤銷的操作（命令模式）
 
 Console.WriteLine("案例 1：可撤銷的操作系統");
 Console.WriteLine(new string('-', 40));
@@ -20,7 +20,8 @@ Console.WriteLine("\n撤銷兩次：");
 manager.Undo();
 manager.Undo();
 
-Console.ReadKey();
+if (counter != 1)
+    throw new InvalidOperationException("撤銷結果不符預期。");
 
 // ============================================================
 // 輔助類別
@@ -56,8 +57,9 @@ public class CommandManager
     {
         if (_history.Count > 0)
         {
-            var command = _history.Pop();
+            var command = _history.Peek();
             command.Undo();
+            _history.Pop();
         }
     }
 }

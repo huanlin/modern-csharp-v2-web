@@ -8,4 +8,5 @@
   <Project Path="DemoGenericMethods/DemoGenericMethods.csproj" />
   <Project Path="DemoGenericAttribute/DemoGenericAttribute.csproj" />
   <Project Path="DemoCovariance/DemoCovariance.csproj" />
+  <Project Path="DemoGenericRandom/DemoGenericRandom.csproj" />
 </Solution>

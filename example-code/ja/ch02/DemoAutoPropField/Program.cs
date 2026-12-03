@@ -4,7 +4,8 @@ using System.Runtime.CompilerServices;
 var person = new Person();
 person.Name = "李四";
 person.Age = 30;
-Console.WriteLine($"Person: 名前={person.Name}, 年齢={person.Age}, ID={person.Id}");
+Console.WriteLine(
+    $"Person: 名前={person.Name}, 年齢={person.Age}, ID={person.Id}");
 Console.WriteLine($"メール: {person.Email}");
 
 // バリデーションの確認
@@ -19,7 +20,8 @@ catch (ArgumentOutOfRangeException ex)
 
 // プロパティ変更通知の確認
 Console.WriteLine("\nプロパティ変更通知のテスト:");
-person.Email = "test@example.com"; // 最初の代入なので OnPropertyChanged が呼ばれる
+// 最初の代入なので OnPropertyChanged が呼ばれる
+person.Email = "test@example.com";
 person.Email = "new@example.com";  // OnPropertyChanged が呼ばれる
 person.Email = "new@example.com";  // 同じ値なので呼ばれない
 
@@ -32,7 +34,8 @@ public class Person
     public string Name
     {
         get;
-        set => field = value ?? throw new ArgumentNullException(nameof(value));
+        set => field = value ??
+            throw new ArgumentNullException(nameof(value));
     } = "";
 
     // field を使った setter 検証
@@ -42,7 +45,8 @@ public class Person
         set
         {
             if (value < 0)
-                throw new ArgumentOutOfRangeException(nameof(value), "年齢は負の値にできません");
+                throw new ArgumentOutOfRangeException(nameof(value),
+                    "年齢は負の値にできません");
             field = value;
         }
     }
@@ -61,8 +65,10 @@ public class Person
         }
     } = "";
 
-    private void OnPropertyChanged([CallerMemberName] string? name = null)
+    private void OnPropertyChanged(
+        [CallerMemberName] string? name = null)
     {
-        Console.WriteLine($"  プロパティ {name} が変更されました: {Email}");
+        Console.WriteLine(
+            $"  プロパティ {name} が変更されました: {Email}");
     }
 }

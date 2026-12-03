@@ -1,9 +1,9 @@
-// 示範 throw 表達式（C# 7+）
+// 示範 throw 運算式（C# 7+）
 
 Console.WriteLine("=== Throw 表達式範例 ===\n");
 
 // --------------------------------------------------------------
-// 1. 在 null 合併運算子中使用
+// 1. 在 null 聯合運算子中使用
 // --------------------------------------------------------------
 Console.WriteLine("1. null 合併運算子中的 throw");
 Console.WriteLine(new string('-', 40));
@@ -44,7 +44,7 @@ catch (ArgumentNullException)
 }
 
 // --------------------------------------------------------------
-// 3. 在表達式主體成員中使用
+// 3. 在運算式主體成員中使用
 // --------------------------------------------------------------
 Console.WriteLine("\n3. 表達式主體成員中的 throw");
 Console.WriteLine(new string('-', 40));
@@ -89,7 +89,7 @@ catch (ArgumentOutOfRangeException ex)
 }
 
 // --------------------------------------------------------------
-// 5. 在 switch 表達式中使用
+// 5. 在 switch 運算式中使用
 // --------------------------------------------------------------
 Console.WriteLine("\n5. switch 表達式中的 throw");
 Console.WriteLine(new string('-', 40));
@@ -122,7 +122,7 @@ Console.WriteLine("\n=== 範例結束 ===");
 
 public class Calculator
 {
-    // 使用 throw 表達式進行參數驗證
+    // 使用 throw 運算式進行參數驗證
     public int Divide(int a, int b) =>
         b != 0 ? a / b : throw new DivideByZeroException("除數不能為零");
 

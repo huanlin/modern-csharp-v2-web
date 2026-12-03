@@ -2,6 +2,28 @@
 
 Console.WriteLine("=== Standard Dispose Pattern Example ===\n");
 
+string path = Path.GetTempFileName();
+try
+{
+    File.WriteAllText(path, "Test content");
+    using var reader = new TextFileReader(path);
+    if (reader.ReadAll() != "Test content")
+        throw new InvalidOperationException(
+            "Unexpected read result.");
+    reader.Dispose();
+    reader.Dispose();
+    bool rejected = false;
+    try { reader.ReadAll(); }
+    catch (ObjectDisposedException) { rejected = true; }
+    if (!rejected)
+        throw new InvalidOperationException(
+            "Reading after disposal must be rejected.");
+}
+finally
+{
+    File.Delete(path);
+}
+
 // --------------------------------------------------------------
 // 1. Basic IDisposable usage
 // --------------------------------------------------------------
@@ -16,7 +38,7 @@ using (var resource = new SimpleResource("Simple Resource"))
 Console.WriteLine();
 
 // --------------------------------------------------------------
-// 2. Full Dispose pattern (including Finalizer)
+// 2. Full Dispose pattern (finalizer; simulated handle)
 // --------------------------------------------------------------
 Console.WriteLine("2. Full Dispose pattern");
 Console.WriteLine(new string('-', 40));
@@ -29,7 +51,7 @@ using (var holder = new ResourceHolder("Full Resource"))
 Console.WriteLine();
 
 // --------------------------------------------------------------
-// 3. Inherited Dispose pattern
+// 3. Dispose pattern for inheritable classes
 // --------------------------------------------------------------
 Console.WriteLine("3. Inherited Dispose pattern");
 Console.WriteLine(new string('-', 40));
@@ -71,7 +93,7 @@ Console.WriteLine("\n=== Example End ===");
 // ============================================================
 
 /// <summary>
-/// Simple IDisposable implementation (suitable for cases only wrapping managed resources)
+/// Simple IDisposable implementation (suitable for types that own only managed disposable resources)
 /// </summary>
 public class SimpleResource : IDisposable
 {
@@ -111,7 +133,7 @@ public class ResourceHolder : IDisposable
     // Simulating a managed resource
     private SimpleResource? _managedResource;
     
-    // Simulating an unmanaged resource handle
+    // Simulated unmanaged handle, not a real native handle
     private IntPtr _unmanagedHandle = new IntPtr(12345);
 
     public ResourceHolder(string name)
@@ -131,7 +153,7 @@ public class ResourceHolder : IDisposable
     public void Dispose()
     {
         Dispose(disposing: true);
-        GC.SuppressFinalize(this);  // Tell GC finalizer execution is not needed
+        GC.SuppressFinalize(this);  // Tell the GC that finalization is not needed
     }
 
     // Protected virtual Dispose method (can be overridden by subclasses)
@@ -236,5 +258,29 @@ public sealed class SimpleSealedResource : IDisposable
 
         Console.WriteLine($"  Released sealed resource: {_name}");
         _disposed = true;
+    }
+}
+
+public sealed class TextFileReader : IDisposable
+{
+    private StreamReader? _reader;
+
+    public TextFileReader(string path)
+    {
+        _reader = new StreamReader(path);
+    }
+
+    public string ReadAll()
+    {
+        var reader = _reader
+            ?? throw new ObjectDisposedException(nameof(TextFileReader));
+        return reader.ReadToEnd();
+    }
+
+    public void Dispose()
+    {
+        var reader = _reader;
+        _reader = null;
+        reader?.Dispose();
     }
 }
