@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <title>Modern C# preview — Ippo Books</title>
+</head>
+<body data-ippo-migration>
+  <main style="max-width:45rem;margin:4rem auto;padding:0 1.25rem;font-family:system-ui;line-height:1.7">
+    <h1>The preview has moved / 試讀已搬遷</h1>
+    <p>The preview is now available on Ippo Books. Choose a language below.</p>
+    <p lang="zh-Hant">本書的試讀已搬到 Ippo Books，請選擇下方的語言入口。</p>
+    <ul>
+      <li><a href="https://read.ippobooks.com/preview/modern-csharp-v2-zh-tw/">繁體中文試讀</a></li>
+      <li><a href="https://read.ippobooks.com/preview/modern-csharp-v2-en/">English preview</a></li>
+      <li><a href="https://github.com/huanlin/modern-csharp-v2-web/tree/main/example-code">Example code / 範例程式碼</a></li>
+    </ul>
+  </main>
+  <script>
+    const routes = {"zh-tw/ch00/about-author.html":"https://read.ippobooks.com/preview/modern-csharp-v2-zh-tw/content/zh-tw/ch00/about-author.html","zh-tw/ch00/about-book.html":"https://read.ippobooks.com/preview/modern-csharp-v2-zh-tw/content/zh-tw/ch00/about-book.html","zh-tw/ch01/fundamentals.html":"https://read.ippobooks.com/preview/modern-csharp-v2-zh-tw/content/zh-tw/ch01/fundamentals.html","zh-tw/ch02/declarations-and-sugars.html":"https://read.ippobooks.com/preview/modern-csharp-v2-zh-tw/content/zh-tw/ch02/declarations-and-sugars.html","zh-tw/ch03/null-safety.html":"https://read.ippobooks.com/preview/modern-csharp-v2-zh-tw/content/zh-tw/ch03/null-safety.html","zh-tw/ch04/immutable-design.html":"https://read.ippobooks.com/preview/modern-csharp-v2-zh-tw/content/zh-tw/ch04/immutable-design.html","zh-tw/ch05/error-handling-and-res-mgmt.html":"https://read.ippobooks.com/preview/modern-csharp-v2-zh-tw/content/zh-tw/ch05/error-handling-and-res-mgmt.html","zh-tw/ch06/pattern-matching.html":"https://read.ippobooks.com/preview/modern-csharp-v2-zh-tw/content/zh-tw/ch06/pattern-matching.html","zh-tw/ch07/generics.html":"https://read.ippobooks.com/preview/modern-csharp-v2-zh-tw/content/zh-tw/ch07/generics.html","zh-tw/ch08/delegates-and-lambda.html":"https://read.ippobooks.com/preview/modern-csharp-v2-zh-tw/content/zh-tw/ch08/delegates-and-lambda.html","zh-tw/ch09/events-and-pubsub.html":"https://read.ippobooks.com/preview/modern-csharp-v2-zh-tw/content/zh-tw/ch09/events-and-pubsub.html","zh-tw/ch10/linq-and-functional.html":"https://read.ippobooks.com/preview/modern-csharp-v2-zh-tw/content/zh-tw/ch10/linq-and-functional.html","zh-tw/ch11/extension-methods.html":"https://read.ippobooks.com/preview/modern-csharp-v2-zh-tw/content/zh-tw/ch11/extension-methods.html","zh-tw/ch12/async-programming.html":"https://read.ippobooks.com/preview/modern-csharp-v2-zh-tw/content/zh-tw/ch12/async-programming.html","zh-tw/ch13/high-performance-memory.html":"https://read.ippobooks.com/preview/modern-csharp-v2-zh-tw/content/zh-tw/ch13/high-performance-memory.html","zh-tw/index.html":"https://read.ippobooks.com/preview/modern-csharp-v2-zh-tw/"};
+    const previews = {"zh-tw":"https://read.ippobooks.com/preview/modern-csharp-v2-zh-tw/","en":"https://read.ippobooks.com/preview/modern-csharp-v2-en/"};
+    const path = location.pathname.replace(/^\//, '');
+    const language = path.split('/')[0];
+    if (Object.hasOwn(previews, language)) {
+      const target = Object.hasOwn(routes, path) ? routes[path] : previews[language];
+      location.replace(target + location.hash);
+    }
+  </script>
+</body>
+</html>
