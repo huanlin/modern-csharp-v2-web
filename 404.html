@@ -24,7 +24,7 @@
     const language = path.split('/')[0];
     if (Object.hasOwn(previews, language)) {
       const target = Object.hasOwn(routes, path) ? routes[path] : previews[language];
-      location.replace(target + location.hash);
+      setTimeout(() => location.replace(target + location.hash), 3000);
     }
   </script>
 </body>
